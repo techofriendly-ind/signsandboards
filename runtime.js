@@ -85,6 +85,7 @@
         var raw = attrs[name], w = WHOLE.exec(raw), val = w ? lookup(w[1], scopes) : interp(raw, scopes);
         if (/^on[A-Z]/.test(name)) { if (typeof val === 'function') vn.ev[name.slice(2).toLowerCase()] = val; continue; }
         if (name === 'value' || name === 'checked' || name === 'selected') vn.props[name] = val;
+        if ((name.indexOf('aria-') === 0 || name.indexOf('data-') === 0) && typeof val === 'boolean') { vn.attrs[name] = String(val); continue; }
         if (val === false || val == null) continue;
         vn.attrs[name] = val === true ? '' : String(val);
       }
