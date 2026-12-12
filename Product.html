@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signs &amp; Boards — Product page and sign editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;family=Tiro+Devanagari+Hindi&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#04864a}a:hover{color:#036b3b}
+@keyframes sbMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.sb-marquee{overflow:hidden;white-space:nowrap}
+.sb-marquee-track{display:inline-flex;animation:sbMarquee 30s linear infinite;will-change:transform}
+.sb-marquee-track span{padding:0 28px;display:inline-flex;align-items:center;gap:28px}
+.sb-marquee-track span::after{content:"";width:5px;height:5px;border-radius:50%;background:#bbf0d2;display:inline-block}
+.sb-marquee:hover .sb-marquee-track{animation-play-state:paused}
+.sb-burger{display:none}
+.sb-modal-bg{position:fixed;inset:0;z-index:80;background:rgba(12,42,27,.55);display:grid;place-items:center;padding:16px;box-sizing:border-box;animation:sbFade .25s ease both}
+.sb-modal{width:min(600px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#ffffff;border-radius:24px;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 70px rgba(12,42,27,.35);animation:sbIn .35s cubic-bezier(.2,.7,.2,1) both}
+@media (max-width:749px){.sb-modal-bg{place-items:end center;padding:0}.sb-modal{border-radius:24px 24px 0 0;max-height:92vh}}
+.sb-header{position:relative;z-index:30}
+.sb-top{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;font:inherit;font-weight:600;color:#10231a;padding:6px 0;cursor:pointer;min-height:40px;line-height:1.2;white-space:nowrap;text-decoration:none;box-sizing:border-box}
+.sb-menu{align-items:center}
+@media (min-width:750px){.sb-menu{flex-wrap:nowrap!important}}
+.sb-top:hover,.sb-top[aria-expanded="true"]{color:#04864a}
+.sb-top svg{transition:transform .2s ease}
+.sb-top[aria-expanded="true"] svg{transform:rotate(180deg)}
+.sb-mega{position:absolute;left:0;right:0;top:100%;background:#ffffff;border-top:1px solid #e3ece7;box-shadow:0 28px 44px rgba(12,42,27,.16);animation:sbDrop .22s ease both}
+.sb-mega a{transition:color .15s ease}
+.sb-mega a:hover{color:#04864a!important}
+.sb-feat{transition:transform .25s ease}
+.sb-feat:hover{transform:translateY(-4px)}
+.sb-feat:hover .sb-feat-art > span{transform:scale(1.05) rotate(-1deg)}
+.sb-feat-art > span{transition:transform .35s ease}
+.sb-mega-m{display:none}
+@media (max-width:749px){
+ .sb-mega{display:none!important}
+ .sb-menu.is-open .sb-top{width:100%;justify-content:space-between;padding:14px 0;border-bottom:1px solid #e3ece7;font-size:16px}
+ .sb-menu.is-open .sb-mega-m{display:flex}
+}
+.sb-drawer-top{display:none;justify-content:space-between;align-items:center;padding:0 0 14px;margin-bottom:4px;border-bottom:1px solid #e3ece7}
+.sb-scrim{display:none}
+.sb-search-on{background:#eef7f2!important}
+@keyframes sbSlide{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes sbFade{from{opacity:0}to{opacity:1}}
+.sb-menu a{transition:color .2s ease}
+.sb-menu a:hover{color:#04864a!important}
+@media (max-width:749px){
+ .sb-burger{display:grid}
+ .sb-search{order:5;flex-basis:100%!important}
+ .sb-menu{display:none!important}
+ .sb-menu.is-open{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;position:fixed;top:0;left:0;bottom:0;width:92vw!important;max-width:none!important;margin:0!important;background:#ffffff;z-index:50;box-sizing:border-box;gap:0!important;padding:14px 24px 28px!important;overflow-y:auto;box-shadow:12px 0 40px rgba(12,42,27,.25);animation:sbSlide .32s cubic-bezier(.2,.7,.2,1) both}
+ .sb-menu.is-open .sb-drawer-top{display:flex}
+ .sb-scrim{display:block;position:fixed;inset:0;border:0;padding:0;background:rgba(12,42,27,.45);z-index:49;cursor:pointer;animation:sbFade .25s ease both}
+ .sb-menu.is-open > a{padding:14px 0!important;border-bottom:1px solid #e3ece7;font-size:16px}
+ .sb-hide-m{display:none!important}
+}
+@keyframes sbDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes sbUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes sbIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.sb-in{animation:sbIn .5s cubic-bezier(.2,.7,.2,1) both}
+.sb-reveal{animation:sbUp .8s cubic-bezier(.2,.7,.2,1) both}
+@supports (animation-timeline: view()){.sb-reveal{animation:sbUp linear both;animation-timeline:view();animation-range:entry 0% cover 24%}}
+@keyframes sbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.sb-float{animation:sbFloat 5s ease-in-out infinite}
+.sb-float-2{animation:sbFloat 6s ease-in-out .8s infinite}
+.sb-lift{transition:transform .25s ease,box-shadow .25s ease}
+.sb-lift:hover{transform:translateY(-5px);box-shadow:0 18px 34px rgba(12,42,27,.13)}
+.sb-btn{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+.sb-btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 18px rgba(5,154,79,.25)}
+.sb-morph{transition:width .4s cubic-bezier(.2,.7,.2,1),height .4s cubic-bezier(.2,.7,.2,1),background-color .4s ease,border-radius .4s ease}
+@keyframes sbPopA{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes sbPopB{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.sb-pop-a{display:inline-block;animation:sbPopA .4s ease}
+.sb-pop-b{display:inline-block;animation:sbPopB .4s ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+summary{cursor:pointer}
+@media (min-width:900px){.sb-stickyprev{position:sticky;top:12px;align-self:flex-start;z-index:2}.sb-stage{height:min(540px,calc(100vh - 150px))!important}}
+.sb-scene>span{position:absolute;display:block}
+@media (min-width:750px){.sb-bar{flex-wrap:nowrap!important}.sb-bar>.sb-menu{min-width:0;overflow-x:auto;scrollbar-width:none}}
+@media (min-width:750px) and (max-width:1300px){.sb-bar{gap:16px!important}.sb-bar>.sb-menu{gap:4px 14px!important}.sb-bar>.sb-menu .sb-top{font-size:13.5px!important}}
+</style>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+DC.define("Product", [["div",{"style":"font-family: Inter, system-ui, sans-serif; color: #10231a; background: #ffffff; min-height: 100vh;"},[["div",{"class":"sb-marquee","role":"region","aria-label":"Announcements","style":"background: #059a4f; color: #ffffff; font-size: 13px; font-weight: 500; padding: 9px 0;"},[["div",{"class":"sb-marquee-track"},[["span",{},["Free shipping across India"]],["span",{},["Free design proof on WhatsApp before we make it"]],["span",{},["Dispatch in 2–3 days after approval"]],["span",{},["Nameplates from ₹499"]],["span",{},["Type in English, see it in हिन्दी"]],["span",{},["GST invoice on every order"]],["span",{"aria-hidden":"true","style":"display: contents;"},[]],["span",{},["Free shipping across India"]],["span",{},["Free design proof on WhatsApp before we make it"]],["span",{},["Dispatch in 2–3 days after approval"]],["span",{},["Nameplates from ₹499"]],["span",{},["Type in English, see it in हिन्दी"]],["span",{},["GST invoice on every order"]]]]]],["header",{"class":"sb-header","onMouseLeave":"{{ closeMega }}","style":"border-bottom: 1px solid #e3ece7; background: #ffffff;"},[["div",{"class":"sb-bar","style":"width: 94%; margin: 0 auto; padding: 12px 0; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;"},[["button",{"type":"button","class":"sb-burger","onClick":"{{ toggleMenu }}","aria-label":"Menu","aria-expanded":"{{ menuOpen }}","style":"width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; place-items: center; flex: none;"},[["sc-if",{"value":"{{ menuOpen }}","hint-placeholder-val":"{{ false }}"},[["svg",{"width":"24","height":"24","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"2","stroke-linecap":"round","aria-hidden":"true"},[["path",{"d":"M6 6l12 12M18 6L6 18"},[]]]]]],["sc-if",{"value":"{{ menuClosed }}","hint-placeholder-val":"{{ true }}"},[["svg",{"width":"24","height":"24","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"2","stroke-linecap":"round","aria-hidden":"true"},[["path",{"d":"M4 7h16M4 12h16M4 17h16"},[]]]]]]]],["a",{"href":"index.html","aria-label":"Signs and Boards home","style":"display: block; height: 46px; flex: none;"},[["img",{"src":"assets/216a226543d1927e0159349886f42d21.png","alt":"Signs & Boards","style":"display: block; height: 46px; width: auto;"},[]]]],["nav",{"aria-label":"Main menu","class":"sb-menu {{ menuCls }}","style":"display: flex; gap: 4px 18px; flex-wrap: wrap; flex: 1 1 auto; justify-content: center; font-size: 14px; font-weight: 600;"},[["div",{"class":"sb-drawer-top"},[["img",{"src":"assets/216a226543d1927e0159349886f42d21.png","alt":"Signs & Boards","style":"display: block; height: 40px; width: auto;"},[]],["button",{"type":"button","onClick":"{{ toggleMenu }}","aria-label":"Close menu","style":"width: 44px; height: 44px; border: 0; background: #eef3f0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;"},[["svg",{"width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"2.2","stroke-linecap":"round","aria-hidden":"true"},[["path",{"d":"M6 6l12 12M18 6L6 18"},[]]]]]]]],["sc-for",{"list":"{{ megaItems }}","as":"m","hint-placeholder-count":"6"},[["sc-if",{"value":"{{ m.isLink }}","hint-placeholder-val":"{{ false }}"},[["a",{"href":"{{ m.href }}","class":"sb-top","style":"{{ m.linkStyle }}"},["{{ m.label }}"]]]],["sc-if",{"value":"{{ m.hasPanel }}","hint-placeholder-val":"{{ true }}"},[["button",{"type":"button","class":"sb-top","onClick":"{{ m.toggle }}","onMouseEnter":"{{ m.open }}","aria-expanded":"{{ m.isOpen }}","style":"font-size: 14px;"},["{{ m.label }}",["svg",{"width":"14","height":"14","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.4","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M6 9l6 6 6-6"},[]]]]]],["sc-if",{"value":"{{ m.isOpen }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-mega-m","style":"flex-direction: column; gap: 14px; padding: 12px 0 18px; border-bottom: 1px solid #e3ece7;"},[["sc-for",{"list":"{{ m.mcols }}","as":"c","hint-placeholder-count":"3"},[["div",{"style":"display: flex; flex-direction: column; gap: 2px;"},[["span",{"style":"font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4d6b5c;"},["{{ c.t }}"]],["sc-for",{"list":"{{ c.links }}","as":"k","hint-placeholder-count":"3"},[["a",{"href":"{{ k.href }}","style":"color: #10231a; text-decoration: none; font-size: 15px; font-weight: 500; padding: 9px 0;"},["{{ k.label }}"]]]]]]]],["sc-for",{"list":"{{ m.mfeat }}","as":"f","hint-placeholder-count":"1"},[["a",{"href":"{{ f.href }}","style":"text-decoration: none; color: #10231a; display: flex; gap: 12px; align-items: center; background: #f4faf6; border-radius: 14px; padding: 10px;"},[["span",{"style":"width: 92px; height: 64px; flex: none; border-radius: 10px; background: #e7dccb; display: grid; place-items: center; overflow: hidden;"},[["span",{"style":"{{ f.plate }} width: 78px; height: 44px; gap: 1px;"},[["span",{"style":"{{ f.l1s }} font-size: 11px;"},["{{ f.l1 }}"]]]]]],["span",{"style":"display: flex; flex-direction: column; gap: 2px;"},[["span",{"style":"font-weight: 700; font-size: 14.5px;"},["{{ f.title }}"]],["span",{"style":"font-size: 13px; color: #4d6b5c;"},["{{ f.sub }}"]]]]]]]]]]]]]]]]]],["span",{"style":"display: flex; gap: 4px; align-items: center; margin-left: auto;"},[["button",{"type":"button","class":"{{ searchBtnCls }}","onClick":"{{ toggleSearch }}","aria-label":"Search","aria-expanded":"{{ searchOpen }}","style":"width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; display: grid; place-items: center;"},[["svg",{"width":"22","height":"22","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"1.9","stroke-linecap":"round","aria-hidden":"true"},[["circle",{"cx":"11","cy":"11","r":"7"},[]],["path",{"d":"M20 20l-4-4"},[]]]]]],["button",{"type":"button","aria-label":"Account","style":"width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; display: grid; place-items: center;"},[["svg",{"width":"22","height":"22","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"1.8","stroke-linecap":"round","aria-hidden":"true"},[["circle",{"cx":"12","cy":"8","r":"4"},[]],["path",{"d":"M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"},[]]]]]],["button",{"type":"button","aria-label":"Cart","style":"width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; display: grid; place-items: center;"},[["svg",{"width":"22","height":"22","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M5 8h14l-1.2 12H6.2z"},[]],["path",{"d":"M9 8a3 3 0 0 1 6 0"},[]]]]]]]]]],["sc-if",{"value":"{{ searchOpen }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"width: 94%; margin: 0 auto; padding: 0 0 14px; display: flex; gap: 10px; align-items: center;"},[["label",{"for":"sb-search3","style":"flex: 1 1 auto; display: flex; align-items: center; gap: 10px; border: 1.5px solid #059a4f; border-radius: 999px; padding: 0 18px; height: 50px; background: #f6faf8; box-shadow: 0 0 0 4px #d4efe1;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#4d6b5c","stroke-width":"2","stroke-linecap":"round","aria-hidden":"true"},[["circle",{"cx":"11","cy":"11","r":"7"},[]],["path",{"d":"M20 20l-4-4"},[]]]],["input",{"id":"sb-search3","type":"search","autofocus":"","placeholder":"Search nameplates, office boards, safety signs…","style":"border: 0; background: transparent; outline: none; font: inherit; font-size: 16px; width: 100%; color: #10231a;"},[]]]],["button",{"type":"button","onClick":"{{ toggleSearch }}","aria-label":"Close search","style":"width: 44px; height: 44px; border: 0; background: #eef3f0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex: none;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"2.2","stroke-linecap":"round","aria-hidden":"true"},[["path",{"d":"M6 6l12 12M18 6L6 18"},[]]]]]]]]]],["sc-if",{"value":"{{ menuOpen }}","hint-placeholder-val":"{{ false }}"},[["button",{"type":"button","class":"sb-scrim","onClick":"{{ toggleMenu }}","aria-label":"Close menu"},[]]]],["sc-if",{"value":"{{ megaOpen }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-mega","role":"region","aria-label":"{{ megaTitle }}"},[["div",{"style":"max-width: 1320px; margin: 0 auto; padding: 28px 24px 32px; display: flex; gap: 40px; flex-wrap: wrap;"},[["div",{"style":"flex: 3 1 480px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px;"},[["sc-for",{"list":"{{ megaCols }}","as":"c","hint-placeholder-count":"3"},[["div",{"style":"display: flex; flex-direction: column; gap: 10px;"},[["span",{"style":"font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4d6b5c;"},["{{ c.t }}"]],["sc-for",{"list":"{{ c.links }}","as":"k","hint-placeholder-count":"4"},[["a",{"href":"{{ k.href }}","style":"color: #10231a; text-decoration: none; font-size: 15px; font-weight: 500;"},["{{ k.label }}"]]]]]]]],["a",{"href":"{{ megaHref }}","style":"grid-column: 1 / -1; align-self: start; font-weight: 700; font-size: 14.5px; color: #04864a;"},["Shop all {{ megaTitle }}"]]]],["div",{"style":"flex: 2 1 380px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;"},[["sc-for",{"list":"{{ megaFeats }}","as":"f","hint-placeholder-count":"2"},[["a",{"href":"{{ f.href }}","class":"sb-feat","style":"text-decoration: none; color: #10231a; display: flex; flex-direction: column; gap: 8px;"},[["span",{"class":"sb-feat-art","style":"{{ f.art }}"},[["span",{"style":"{{ f.plate }}"},[["sc-if",{"value":"{{ f.photo }}","hint-placeholder-val":"{{ false }}"},[["svg",{"viewBox":"0 0 200 130","preserveAspectRatio":"xMidYMid slice","style":"position: absolute; inset: 0; width: 100%; height: 100%;","aria-hidden":"true"},[["rect",{"width":"200","height":"130","fill":"#cfe4f2"},[]],["circle",{"cx":"150","cy":"36","r":"16","fill":"#ffd36b"},[]],["path",{"d":"M0 100 L55 55 L95 90 L130 60 L200 105 L200 130 L0 130 Z","fill":"#6d9c74"},[]]]]]],["span",{"style":"{{ f.l1s }}"},["{{ f.l1 }}"]],["span",{"style":"{{ f.l2s }}"},["{{ f.l2 }}"]]]]]],["span",{"style":"font-weight: 700; font-size: 15px;"},["{{ f.title }}"]],["span",{"style":"font-size: 13.5px; color: #4d6b5c; margin-top: -4px;"},["{{ f.sub }}"]]]]]]]]]]]]]]]],["div",{"style":"max-width: 1320px; margin: 0 auto; padding: 18px 24px 0;"},[["nav",{"aria-label":"Breadcrumb","style":"font-size: 13.5px; color: #4d6b5c; display: flex; gap: 8px; flex-wrap: wrap;"},[["a",{"href":"index.html","style":"color: #4d6b5c;"},["Home"]],["span",{},["/"]],["a",{"href":"{{ crumbHref }}","style":"color: #4d6b5c;"},["{{ crumb }}"]],["span",{},["/"]],["span",{},["{{ title }}"]]]]]],["div",{"style":"max-width: 1320px; margin: 0 auto; padding: 16px 24px 24px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;"},[["section",{"class":"sb-stickyprev","aria-label":"Live preview","style":"flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 14px;"},[["div",{"style":"display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;"},[["div",{"role":"group","aria-label":"View","style":"display: flex; background: #eef3f0; border-radius: 12px; padding: 4px;"},[["button",{"type":"button","onClick":"{{ viewDesign }}","style":"{{ vDesignStyle }}"},["Design"]],["button",{"type":"button","onClick":"{{ viewWall }}","style":"{{ vWallStyle }}"},["{{ wallWord }}"]]]],["span",{"style":"font-size: 13.5px; color: #4d6b5c;"},["Shown to scale · {{ sizeLabel }}"]]]],["div",{"class":"sb-stage","style":"{{ stageStyle }}"},[["sc-if",{"value":"{{ wall }}","hint-placeholder-val":"{{ true }}"},[["div",{"class":"sb-scene","aria-hidden":"true","style":"position: absolute; inset: 0;"},[["sc-for",{"list":"{{ sceneLayers }}","as":"L","hint-placeholder-count":"6"},[["span",{"style":"{{ L.s }}"},[]]]]]],["span",{"style":"position: absolute; left: 14px; top: 14px; z-index: 2; font-size: 12.5px; font-weight: 600; color: #33503f; background: rgba(255,255,255,.9); padding: 5px 12px; border-radius: 999px;"},["{{ sceneName }}"]]]],["div",{"class":"sb-morph","style":"{{ plateStyle }}"},[["sc-if",{"value":"{{ screws }}","hint-placeholder-val":"{{ true }}"},[["span",{"style":"position: absolute; top: 10px; left: 10px; width: 9px; height: 9px; border-radius: 50%; background: {{ screw }};"},[]],["span",{"style":"position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: {{ screw }};"},[]],["span",{"style":"position: absolute; bottom: 10px; left: 10px; width: 9px; height: 9px; border-radius: 50%; background: {{ screw }};"},[]],["span",{"style":"position: absolute; bottom: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: {{ screw }};"},[]]]],["sc-if",{"value":"{{ photo }}","hint-placeholder-val":"{{ false }}"},[["svg",{"viewBox":"0 0 400 260","preserveAspectRatio":"xMidYMid slice","style":"position: absolute; inset: 0; width: 100%; height: 100%;","role":"img","aria-label":"Your photo goes here"},[["rect",{"width":"400","height":"260","fill":"#cfe4f2"},[]],["circle",{"cx":"300","cy":"70","r":"34","fill":"#ffd36b"},[]],["path",{"d":"M0 200 L110 110 L190 180 L260 120 L400 210 L400 260 L0 260 Z","fill":"#6d9c74"},[]],["path",{"d":"M0 230 L140 170 L240 220 L400 190 L400 260 L0 260 Z","fill":"#4f7d5c"},[]]]]]],["sc-if",{"value":"{{ hasFrame }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ frameStyle }}"},[]]]],["sc-if",{"value":"{{ numLeft }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ numStyle }}"},["{{ number }}"]]]],["span",{"style":"{{ artRowStyle }}"},[["sc-if",{"value":"{{ logoLeft }}","hint-placeholder-val":"{{ false }}"},[["img",{"src":"{{ logoUrl }}","alt":"Your logo","style":"{{ logoSideStyle }}"},[]]]],["sc-if",{"value":"{{ iconLeft }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ iconSideStyle }}"},["{{ iconGlyph }}"]]]],["span",{"style":"{{ textColStyle }}"},[["sc-if",{"value":"{{ logoTop }}","hint-placeholder-val":"{{ false }}"},[["img",{"src":"{{ logoUrl }}","alt":"Your logo","style":"{{ logoTopStyle }}"},[]]]],["sc-if",{"value":"{{ iconTop }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ iconStyle }}"},["{{ iconGlyph }}"]]]],["span",{"style":"{{ l1Style }}"},["{{ shownL1 }}"]],["sc-if",{"value":"{{ hasRule }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ ruleStyle }}"},[]]]],["span",{"style":"{{ l2Style }}"},["{{ l2 }}"]],["sc-if",{"value":"{{ logoBottom }}","hint-placeholder-val":"{{ false }}"},[["img",{"src":"{{ logoUrl }}","alt":"Your logo","style":"{{ logoTopStyle }}"},[]]]]]],["sc-if",{"value":"{{ iconRight }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ iconSideStyle }}"},["{{ iconGlyph }}"]]]],["sc-if",{"value":"{{ logoRight }}","hint-placeholder-val":"{{ false }}"},[["img",{"src":"{{ logoUrl }}","alt":"Your logo","style":"{{ logoSideStyle }}"},[]]]]]]]],["span",{"style":"position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12.5px; color: #33503f; background: rgba(255,255,255,.9); padding: 5px 12px; border-radius: 999px; z-index: 2;"},["{{ sizeLabel }}"]]]],["div",{"style":"display: flex; gap: 10px; flex-wrap: wrap;"},[["button",{"type":"button","style":"min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #d3e3da; background: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#0c2a1b","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M12 16V4M7 9l5-5 5 5M5 20h14"},[]]]],"{{ uploadWord }}"]],["button",{"type":"button","onClick":"{{ share }}","style":"min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #d3e3da; background: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#0c2a1b","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["circle",{"cx":"18","cy":"5","r":"2.5"},[]],["circle",{"cx":"6","cy":"12","r":"2.5"},[]],["circle",{"cx":"18","cy":"19","r":"2.5"},[]],["path",{"d":"M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"},[]]]],"Share with family"]],["button",{"type":"button","onClick":"{{ save }}","style":"min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #d3e3da; background: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#0c2a1b","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M6 3h12v18l-6-4-6 4z"},[]]]],"Save design"]],["button",{"type":"button","style":"min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #bfe6cf; background: #eef9f2; color: #04864a; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#04864a","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M4 4h16v12H8l-4 4z"},[]]]],"Ask a designer on WhatsApp"]]]],["sc-if",{"value":"{{ hasToast }}","hint-placeholder-val":"{{ false }}"},[["span",{"role":"status","class":"sb-in","style":"align-self: flex-start; background: #0c2a1b; color: #ffffff; font-size: 14px; padding: 10px 14px; border-radius: 10px;"},["{{ toast }}"]]]]]],["aside",{"aria-label":"Design and order","style":"flex: 1 1 380px; max-width: 470px; min-width: 0; display: flex; flex-direction: column; gap: 20px; border: 1px solid #e3ece7; border-radius: 22px; padding: 24px; box-sizing: border-box; background: #ffffff;"},[["div",{"style":"display: flex; flex-direction: column; gap: 6px;"},[["h1",{"style":"margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.015em; color: #0c2a1b;"},["{{ title }}"]],["span",{"style":"font-size: 14px; color: #4d6b5c;"},["{{ caption }}"]],["span",{"style":"font-size: 15px; color: #0c2a1b; font-weight: 600;"},["From {{ fromPrice }} · free shipping"]]]],["sc-if",{"value":"{{ isEdit }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: flex; flex-direction: column; gap: 20px;"},[["div",{"style":"display: flex; flex-direction: column; gap: 12px;"},[["div",{"style":"display: flex; justify-content: space-between; align-items: baseline; gap: 8px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Template · {{ designName }}"]],["button",{"type":"button","onClick":"{{ toStart }}","style":"min-height: 40px; border: 0; background: transparent; color: #04864a; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;"},["Answer the questions again"]]]],["div",{"role":"group","aria-label":"Filter templates","style":"display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;"},[["sc-for",{"list":"{{ tplFilters }}","as":"f","hint-placeholder-count":"5"},[["button",{"type":"button","onClick":"{{ f.pick }}","aria-pressed":"{{ f.on }}","style":"{{ f.style }}"},["{{ f.label }}"]]]]]],["div",{"style":"display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;"},[["sc-for",{"list":"{{ tpls }}","as":"t","hint-placeholder-count":"9"},[["button",{"type":"button","onClick":"{{ t.pick }}","aria-label":"{{ t.name }}","aria-pressed":"{{ t.on }}","style":"{{ t.card }}"},[["span",{"style":"{{ t.cell }}"},[["span",{"style":"{{ t.plate }}"},[["sc-if",{"value":"{{ t.hasFrame }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ t.frame }}"},[]]]],["sc-if",{"value":"{{ t.isNum }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ t.num }}"},["{{ t.numText }}"]]]],["sc-if",{"value":"{{ t.iconL }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ t.iconS }}"},["{{ t.glyph }}"]]]],["span",{"style":"{{ t.col }}"},[["sc-if",{"value":"{{ t.iconT }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ t.iconS }}"},["{{ t.glyph }}"]]]],["span",{"style":"{{ t.l1s }}"},["{{ t.l1 }}"]],["sc-if",{"value":"{{ t.hasRule }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ t.rule }}"},[]]]],["span",{"style":"{{ t.l2s }}"},["{{ t.l2 }}"]]]],["sc-if",{"value":"{{ t.iconR }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"{{ t.iconS }}"},["{{ t.glyph }}"]]]]]]]],["span",{"style":"font-size: 12px; font-weight: 600; color: #10231a; text-align: left;"},["{{ t.name }}"]]]]]]]],["sc-if",{"value":"{{ tplMore }}","hint-placeholder-val":"{{ true }}"},[["button",{"type":"button","onClick":"{{ tplToggle }}","style":"align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #d3e3da; background: #fff; font: inherit; font-size: 13.5px; font-weight: 700; color: #04864a; cursor: pointer;"},["{{ tplMoreLabel }}"]]]]]],["div",{"style":"display: flex; flex-direction: column; gap: 10px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Your words"]],["label",{"for":"sb-l1","style":"font-size: 13px; font-weight: 600; color: #33503f;"},["{{ q2Label }}"]],["input",{"id":"sb-l1","type":"text","value":"{{ l1 }}","onChange":"{{ setL1 }}","style":"font: inherit; font-size: 15px; padding: 0 14px; min-height: 46px; border: 1.5px solid #d3e3da; border-radius: 10px; color: #10231a;"},[]],["label",{"for":"sb-l2","style":"font-size: 13px; font-weight: 600; color: #33503f;"},["Second line"]],["input",{"id":"sb-l2","type":"text","value":"{{ l2 }}","onChange":"{{ setL2 }}","style":"font: inherit; font-size: 15px; padding: 0 14px; min-height: 46px; border: 1.5px solid #d3e3da; border-radius: 10px; color: #10231a;"},[]],["sc-if",{"value":"{{ canHindi }}","hint-placeholder-val":"{{ true }}"},[["button",{"type":"button","onClick":"{{ toggleHindi }}","style":"{{ hindiStyle }}"},[["span",{"style":"{{ hindiBox }}"},[]],"Show my name in हिन्दी (type in English, we convert it)"]]]],["span",{"style":"font-size: 12.5px; color: #4d6b5c;"},["Text fits itself to the sign. We check spelling again in your proof."]]]],["sc-if",{"value":"{{ canColour }}","hint-placeholder-val":"{{ true }}"},[["div",{"style":"display: flex; flex-direction: column; gap: 10px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Text colour · {{ colName }}"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap; align-items: center;"},[["sc-for",{"list":"{{ colours }}","as":"c","hint-placeholder-count":"8"},[["button",{"type":"button","onClick":"{{ c.pick }}","aria-label":"{{ c.label }}","aria-pressed":"{{ c.on }}","style":"{{ c.style }}"},[]]]],["label",{"style":"display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1.5px solid #d3e3da; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer;"},["Custom",["input",{"type":"color","value":"{{ colValue }}","onChange":"{{ setCol }}","aria-label":"Pick any text colour","style":"width: 30px; height: 30px; border: 0; padding: 0; background: transparent; cursor: pointer;"},[]]]]]]]]]],["sc-if",{"value":"{{ canIcon }}","hint-placeholder-val":"{{ true }}"},[["div",{"style":"display: flex; flex-direction: column; gap: 12px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Your logo or image"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap; align-items: center;"},[["label",{"for":"sb-logo","style":"display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1.5px dashed #059a4f; border-radius: 12px; background: #f6faf8; color: #04864a; font-size: 14px; font-weight: 700; cursor: pointer;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#04864a","stroke-width":"2.2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M12 16V4M7 9l5-5 5 5M5 20h14"},[]]]],"{{ logoBtn }}"]],["input",{"id":"sb-logo","type":"file","accept":"image/png,image/jpeg,image/svg+xml,image/webp","onChange":"{{ setLogo }}","style":"position: absolute; width: 1px; height: 1px; opacity: 0;"},[]],["sc-if",{"value":"{{ hasLogo }}","hint-placeholder-val":"{{ false }}"},[["button",{"type":"button","onClick":"{{ clearLogo }}","style":"min-height: 44px; padding: 0 14px; border: 1.5px solid #d3e3da; border-radius: 12px; background: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;"},["Remove {{ logoName }}"]]]]]],["span",{"style":"font-size: 12.5px; color: #4d6b5c;"},["PNG, JPG or SVG. A logo with a clear background looks best. We check it in your proof."]],["sc-if",{"value":"{{ hasLogo }}","hint-placeholder-val":"{{ false }}"},[["div",{"style":"display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #f6faf8;"},[["div",{"style":"display: flex; gap: 12px; align-items: center; flex-wrap: wrap;"},[["span",{"style":"width: 120px; height: 80px; flex: none; border-radius: 10px; border: 1px solid #d3e3da; display: grid; place-items: center; overflow: hidden; background-color: #ffffff; background-image: linear-gradient(45deg, #e3ece7 25%, transparent 25%, transparent 75%, #e3ece7 75%), linear-gradient(45deg, #e3ece7 25%, transparent 25%, transparent 75%, #e3ece7 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px;"},[["img",{"src":"{{ logoUrl }}","alt":"Your logo after edits","style":"max-width: 92%; max-height: 88%; object-fit: contain;"},[]]]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap; flex: 1 1 180px;"},[["button",{"type":"button","onClick":"{{ toggleBg }}","aria-pressed":"{{ bgOn }}","style":"{{ bgStyle }}"},["Remove background"]],["button",{"type":"button","onClick":"{{ toggleCrop }}","aria-pressed":"{{ cropOn }}","style":"{{ cropStyle }}"},["Crop"]]]]]],["sc-if",{"value":"{{ logoBg }}","hint-placeholder-val":"{{ false }}"},[["label",{"for":"sb-logo-tol","style":"font-size: 13px; font-weight: 600; color: #33503f;"},["How much background to remove"]],["input",{"id":"sb-logo-tol","type":"range","min":"10","max":"140","step":"5","value":"{{ logoTol }}","onChange":"{{ setTol }}","style":"width: 100%; accent-color: #059a4f; min-height: 32px;"},[]],["span",{"style":"font-size: 12.5px; color: #4d6b5c;"},["Works best on logos with a plain white or single-colour background. The checked pattern shows what will be see-through."]]]],["sc-if",{"value":"{{ cropOpenV }}","hint-placeholder-val":"{{ false }}"},[["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap;"},[["button",{"type":"button","onClick":"{{ autoCrop }}","style":"min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #059a4f; background: #ffffff; color: #04864a; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;"},["Auto crop empty edges"]],["button",{"type":"button","onClick":"{{ resetCrop }}","style":"min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #d3e3da; background: #ffffff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;"},["Reset"]]]],["div",{"style":"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px;"},[["sc-for",{"list":"{{ cropSliders }}","as":"c","hint-placeholder-count":"4"},[["label",{"for":"{{ c.id }}","style":"display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 600; color: #33503f;"},[["span",{"style":"display: flex; justify-content: space-between;"},[["span",{},["{{ c.label }}"]],["span",{},["{{ c.pct }}"]]]],["input",{"id":"{{ c.id }}","type":"range","min":"0","max":"45","step":"1","value":"{{ c.val }}","onChange":"{{ c.set }}","style":"width: 100%; accent-color: #059a4f; min-height: 28px;"},[]]]]]]]]]],["label",{"for":"sb-logo-size","style":"display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: #33503f;"},[["span",{},["Logo size"]],["span",{},["{{ logoSizeLabel }}"]]]],["input",{"id":"sb-logo-size","type":"range","min":"40","max":"220","step":"10","value":"{{ logoSize }}","onChange":"{{ setLogoSize }}","style":"width: 100%; accent-color: #059a4f; min-height: 32px;"},[]],["span",{"style":"font-size: 13px; font-weight: 600; color: #33503f;"},["Position"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap;"},[["sc-for",{"list":"{{ logoPositions }}","as":"o","hint-placeholder-count":"4"},[["button",{"type":"button","onClick":"{{ o.pick }}","aria-pressed":"{{ o.on }}","style":"{{ o.style }}"},["{{ o.label }}"]]]]]],["span",{"style":"font-size: 13px; font-weight: 600; color: #33503f;"},["Alignment"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap;"},[["sc-for",{"list":"{{ logoAligns }}","as":"o","hint-placeholder-count":"3"},[["button",{"type":"button","onClick":"{{ o.pick }}","aria-pressed":"{{ o.on }}","style":"{{ o.style }}"},["{{ o.label }}"]]]]]]]]]]]],["div",{"style":"display: flex; flex-direction: column; gap: 12px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Add a symbol"]],["div",{"style":"display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px;"},[["sc-for",{"list":"{{ icons }}","as":"i","hint-placeholder-count":"12"},[["button",{"type":"button","onClick":"{{ i.pick }}","aria-label":"{{ i.label }}","style":"{{ i.style }}"},[["span",{"style":"font-size: 20px; line-height: 1;"},["{{ i.glyph }}"]],["span",{"style":"font-size: 11px;"},["{{ i.label }}"]]]]]]]],["sc-if",{"value":"{{ hasGlyph }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"font-size: 13px; font-weight: 600; color: #33503f;"},["Symbol position"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap;"},[["sc-for",{"list":"{{ iconPositions }}","as":"o","hint-placeholder-count":"3"},[["button",{"type":"button","onClick":"{{ o.pick }}","aria-pressed":"{{ o.on }}","style":"{{ o.style }}"},["{{ o.label }}"]]]]]]]]]]]],["div",{"style":"display: flex; flex-direction: column; gap: 10px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Material · {{ matName }}"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap;"},[["sc-for",{"list":"{{ materials }}","as":"m","hint-placeholder-count":"4"},[["button",{"type":"button","onClick":"{{ m.pick }}","style":"{{ m.style }}"},[["span",{"style":"{{ m.sw }}"},[]],["span",{},["{{ m.label }}"]],["span",{"style":"color: #4d6b5c; font-weight: 500;"},["{{ m.price }}"]]]]]]]]]],["div",{"style":"display: flex; flex-direction: column; gap: 10px;"},[["sc-if",{"value":"{{ hasShapes }}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Shape · {{ shapeName }}"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;"},[["sc-for",{"list":"{{ shapeOpts }}","as":"o","hint-placeholder-count":"5"},[["button",{"type":"button","onClick":"{{ o.pick }}","style":"{{ o.chip }} display: flex; align-items: center; gap: 8px;"},[["span",{"style":"{{ o.icon }} transform: scale(.7);"},[]],"{{ o.label }}"]]]]]]]],["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Size"]],["div",{"style":"display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;"},[["sc-for",{"list":"{{ sizes }}","as":"s","hint-placeholder-count":"3"},[["button",{"type":"button","onClick":"{{ s.pick }}","style":"{{ s.style }}"},[["span",{"style":"font-weight: 700; font-size: 14px;"},["{{ s.label }}"]],["span",{"style":"font-size: 12px; color: #4d6b5c;"},["{{ s.dim }}"]],["span",{"style":"font-size: 12.5px; font-weight: 600; color: #0c2a1b;"},["{{ s.price }}"]]]]]]]]]],["div",{"style":"display: flex; flex-direction: column; gap: 10px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 15px;"},["Fixing"]],["div",{"style":"display: flex; gap: 8px; flex-wrap: wrap;"},[["sc-for",{"list":"{{ mounts }}","as":"m","hint-placeholder-count":"3"},[["button",{"type":"button","onClick":"{{ m.pick }}","style":"{{ m.style }}"},["{{ m.label }}"]]]]]]]]]]]],["div",{"style":"border-top: 1px solid #e3ece7; padding-top: 18px; display: flex; flex-direction: column; gap: 14px;"},[["sc-if",{"value":"{{ hasBreaks }}","hint-placeholder-val":"{{ false }}"},[["div",{"style":"display: flex; flex-direction: column; gap: 8px;"},[["span",{"style":"font-size: 14px; font-weight: 700;"},["Quantity · save more on more signs"]],["div",{"style":"display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;"},[["sc-for",{"list":"{{ breaks }}","as":"b","hint-placeholder-count":"4"},[["button",{"type":"button","onClick":"{{ b.pick }}","style":"{{ b.style }}"},[["span",{"style":"font-weight: 700;"},["{{ b.label }}"]],["span",{"style":"font-size: 12px; color: #04864a;"},["{{ b.off }}"]]]]]]]]]]]],["div",{"style":"display: flex; justify-content: space-between; align-items: center; gap: 12px;"},[["span",{"style":"display: flex; flex-direction: column; gap: 2px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 800; font-size: 30px; color: #0c2a1b;"},[["span",{"class":"{{ popCls }}"},["{{ total }}"]]]],["span",{"style":"font-size: 13px; color: #4d6b5c;"},["{{ priceNote }}"]]]],["sc-if",{"value":"{{ hasStepper }}","hint-placeholder-val":"{{ true }}"},[["div",{"role":"group","aria-label":"Quantity","style":"display: flex; align-items: center; border: 1.5px solid #d3e3da; border-radius: 10px;"},[["button",{"type":"button","onClick":"{{ dec }}","aria-label":"One less","style":"width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; cursor: pointer; color: #0c2a1b;"},["−"]],["span",{"style":"min-width: 28px; text-align: center; font-weight: 700;"},["{{ qty }}"]],["button",{"type":"button","onClick":"{{ inc }}","aria-label":"One more","style":"width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; cursor: pointer; color: #0c2a1b;"},["+"]]]]]]]],["button",{"type":"button","class":"sb-btn","onClick":"{{ addToCart }}","style":"min-height: 54px; border: 0; border-radius: 14px; background: #059a4f; color: #ffffff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;"},["Add to cart"]],["span",{"style":"display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: #33503f;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#059a4f","stroke-width":"2.4","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M5 12l5 5 9-10"},[]]]],"Free proof on WhatsApp before we make it. Approve or ask for changes in one tap."]]]],["div",{"style":"border: 1px solid #e3ece7; border-radius: 16px; padding: 18px; background: #ffffff; display: flex; flex-direction: column; gap: 10px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700; font-size: 16px;"},["Will it fit?"]],["div",{"style":"display: flex; gap: 12px; align-items: center; flex-wrap: wrap;"},[["label",{"for":"sb-fit","style":"font-size: 14px; color: #33503f;"},["{{ fitAsk }}"]],["input",{"id":"sb-fit","type":"number","min":"10","placeholder":"e.g. 90","value":"{{ door }}","onChange":"{{ setDoor }}","style":"font: inherit; font-size: 15px; width: 110px; padding: 0 12px; min-height: 44px; border: 1.5px solid #d3e3da; border-radius: 10px;"},[]],["span",{"style":"font-size: 14px; color: #33503f;"},["cm"]]]],["span",{"style":"{{ fitStyle }}"},["{{ fitText }}"]],["span",{"style":"font-size: 13px; color: #4d6b5c;"},["Not sure? Download a 1:1 PDF of your sign, print it at home and hold it up where it will go."]]]]]]]],["div",{"style":"max-width: 1320px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 40px;"},[["section",{"aria-label":"Size guide","class":"sb-reveal","style":"display: flex; flex-direction: column; gap: 16px;"},[["h2",{"style":"margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; color: #0c2a1b;"},["Size guide"]],["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;"},[["sc-for",{"list":"{{ sizeGuide }}","as":"g","hint-placeholder-count":"3"},[["div",{"style":"border: 1px solid #e3ece7; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px;"},[["div",{"style":"height: 90px; display: flex; align-items: flex-end; justify-content: center; background: #f4f7f5; border-radius: 10px; padding: 10px;"},[["span",{"style":"{{ g.box }}"},[]]]],["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700;"},["{{ g.label }} · {{ g.dim }}"]],["span",{"style":"font-size: 14px; color: #33503f;"},["{{ g.cm }} · {{ g.use }}"]]]]]]]]]],["section",{"aria-label":"Details","class":"sb-reveal","style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;"},[["div",{"style":"border: 1px solid #e3ece7; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700;"},["What you get"]],["span",{"style":"font-size: 14px; line-height: 1.55; color: #33503f;"},["{{ inBox }}"]]]],["div",{"style":"border: 1px solid #e3ece7; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700;"},["Materials"]],["span",{"style":"font-size: 14px; line-height: 1.55; color: #33503f;"},["{{ matNote }}"]]]],["div",{"style":"border: 1px solid #e3ece7; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 700;"},["Delivery"]],["span",{"style":"font-size: 14px; line-height: 1.55; color: #33503f;"},["Made after you approve the free proof, dispatched in 2–3 days, free shipping across India."]]]]]],["section",{"aria-label":"Reviews and questions","class":"sb-reveal","style":"display: flex; flex-wrap: wrap; gap: 28px;"},[["div",{"style":"flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px;"},[["h2",{"style":"margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; color: #0c2a1b;"},["Reviews"]],["div",{"style":"border: 1.5px dashed #c9dcd1; border-radius: 16px; padding: 22px; font-size: 14.5px; color: #4d6b5c;"},["Reviews from customers show here after launch, with photos of their signs."]]]],["div",{"style":"flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px;"},[["h2",{"style":"margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; color: #0c2a1b;"},["Questions"]],["details",{"style":"border-bottom: 1px solid #e3ece7; padding: 12px 0;"},[["summary",{"style":"font-weight: 600; font-size: 15.5px;"},["Will I see my sign before it's made?"]],["p",{"style":"margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: #33503f;"},["Yes. We send a free proof on WhatsApp or email. Nothing is made until you approve it."]]]],["details",{"style":"border-bottom: 1px solid #e3ece7; padding: 12px 0;"},[["summary",{"style":"font-weight: 600; font-size: 15.5px;"},["How long does delivery take?"]],["p",{"style":"margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: #33503f;"},["We dispatch in 2–3 days after you approve the proof. Shipping is free across India."]]]],["details",{"style":"border-bottom: 1px solid #e3ece7; padding: 12px 0;"},[["summary",{"style":"font-weight: 600; font-size: 15.5px;"},["Can I get a custom size or many signs?"]],["p",{"style":"margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: #33503f;"},["Yes. Send your size and quantity through ",["a",{"href":"index.html#bulk"},["Custom & Bulk"]]," and we reply on WhatsApp."]]]]]]]],["a",{"href":"index.html#bulk","style":"text-decoration: none; background: #eaf6ff; border-radius: 18px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: #08243a;"},[["span",{"style":"display: flex; flex-direction: column; gap: 4px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px;"},["Need something custom?"]],["span",{"style":"font-size: 14.5px;"},["Large boards, unusual shapes or 25+ signs: get a quote within a day."]]]],["span",{"style":"background: #0a6fc2; color: #ffffff; font-weight: 700; padding: 13px 20px; border-radius: 12px;"},["Get a quote"]]]]]],["div",{"class":"sb-optbar","role":"region","aria-label":"Options and price","style":"position: sticky; bottom: 0; z-index: 40; background: #ffffff; border-top: 1px solid #e3ece7; box-shadow: 0 -10px 30px rgba(12,42,27,.12);"},[["div",{"style":"max-width: 1320px; margin: 0 auto; padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;"},[["label",{"style":"display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #4d6b5c; flex: 1 1 150px; min-width: 0;"},["Material",["select",{"onChange":"{{ selMat }}","aria-label":"Material","style":"font: inherit; font-size: 14.5px; font-weight: 600; color: #10231a; min-height: 44px; padding: 0 32px 0 12px; border: 1.5px solid #d3e3da; border-radius: 10px; background: #ffffff url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23059a4f%27 stroke-width=%273%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E\") no-repeat right 10px center; -webkit-appearance: none; appearance: none; width: 100%;"},[["sc-for",{"list":"{{ barMats }}","as":"o","hint-placeholder-count":"4"},[["option",{"value":"{{ o.v }}","selected":"{{ o.sel }}"},["{{ o.label }}"]]]]]]]],["sc-if",{"value":"{{ hasShapes }}","hint-placeholder-val":"{{ false }}"},[["label",{"style":"display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #4d6b5c; flex: 1 1 150px; min-width: 0;"},["Shape",["select",{"onChange":"{{ selShape }}","aria-label":"Shape","style":"font: inherit; font-size: 14.5px; font-weight: 600; color: #10231a; min-height: 44px; padding: 0 32px 0 12px; border: 1.5px solid #d3e3da; border-radius: 10px; background: #ffffff url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23059a4f%27 stroke-width=%273%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E\") no-repeat right 10px center; -webkit-appearance: none; appearance: none; width: 100%;"},[["sc-for",{"list":"{{ barShapes }}","as":"o","hint-placeholder-count":"5"},[["option",{"value":"{{ o.v }}","selected":"{{ o.sel }}"},["{{ o.label }}"]]]]]]]]]],["label",{"style":"display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #4d6b5c; flex: 1 1 150px; min-width: 0;"},["Size",["select",{"onChange":"{{ selSize }}","aria-label":"Size","style":"font: inherit; font-size: 14.5px; font-weight: 600; color: #10231a; min-height: 44px; padding: 0 32px 0 12px; border: 1.5px solid #d3e3da; border-radius: 10px; background: #ffffff url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23059a4f%27 stroke-width=%273%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E\") no-repeat right 10px center; -webkit-appearance: none; appearance: none; width: 100%;"},[["sc-for",{"list":"{{ barSizes }}","as":"o","hint-placeholder-count":"5"},[["option",{"value":"{{ o.v }}","selected":"{{ o.sel }}"},["{{ o.label }}"]]]]]]]],["label",{"style":"display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #4d6b5c; flex: 1 1 150px; min-width: 0;"},["Quantity",["select",{"onChange":"{{ selQty }}","aria-label":"Quantity","style":"font: inherit; font-size: 14.5px; font-weight: 600; color: #10231a; min-height: 44px; padding: 0 32px 0 12px; border: 1.5px solid #d3e3da; border-radius: 10px; background: #ffffff url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23059a4f%27 stroke-width=%273%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E\") no-repeat right 10px center; -webkit-appearance: none; appearance: none; width: 100%;"},[["sc-for",{"list":"{{ barQty }}","as":"o","hint-placeholder-count":"4"},[["option",{"value":"{{ o.v }}","selected":"{{ o.sel }}"},["{{ o.label }}"]]]]]]]],["span",{"style":"display: flex; flex-direction: column; gap: 2px; margin-left: auto; min-width: 140px;"},[["span",{"style":"font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; color: #0c2a1b; line-height: 1.1;"},[["span",{"class":"{{ popCls }}"},["{{ total }}"]]]],["span",{"style":"font-size: 12.5px; color: #4d6b5c;"},["{{ priceNote }}"]]]],["button",{"type":"button","class":"sb-btn","onClick":"{{ addToCart }}","style":"min-height: 50px; padding: 0 26px; border: 0; border-radius: 12px; background: #059a4f; color: #ffffff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;"},["Add to cart"]]]]]],["footer",{"style":"background: #f6faf8; border-top: 1px solid #e3ece7;"},[["div",{"style":"max-width: 1320px; margin: 0 auto; padding: 28px 24px; font-size: 13px; color: #4d6b5c; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;"},[["span",{},["© 2026 Signs & Boards · An Evenpack brand · ",["a",{"href":"https://evenpack.co","style":"color: #4d6b5c;"},["evenpack.co"]]]],["span",{},["WhatsApp +91 98108 84245"]]]]]],["sc-if",{"value":"{{ isStart }}","hint-placeholder-val":"{{ true }}"},[["div",{"class":"sb-modal-bg"},[["div",{"role":"dialog","aria-modal":"true","aria-labelledby":"sb-wz-title","class":"sb-modal"},[["div",{"style":"display: flex; justify-content: space-between; align-items: center; gap: 12px;"},[["span",{"style":"font-size: 13px; font-weight: 700; color: #04864a; letter-spacing: .04em;"},["{{ wzCount }}"]],["button",{"type":"button","onClick":"{{ toEdit }}","aria-label":"Close and design on my own","style":"width: 40px; height: 40px; border: 0; background: #eef3f0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#10231a","stroke-width":"2.2","stroke-linecap":"round","aria-hidden":"true"},[["path",{"d":"M6 6l12 12M18 6L6 18"},[]]]]]]]],["div",{"style":"height: 6px; border-radius: 3px; background: #e3ece7; overflow: hidden;"},[["div",{"style":"{{ wzBar }}"},[]]]],["h2",{"id":"sb-wz-title","style":"margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.01em; color: #0c2a1b;"},["{{ wzTitle }}"]],["p",{"style":"margin: -8px 0 0; font-size: 15px; color: #4d6b5c;"},["{{ wzHint }}"]],["sc-if",{"value":"{{ wzWhere }}","hint-placeholder-val":"{{ true }}"},[["div",{"class":"sb-in","style":"display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; max-height: 46vh; overflow-y: auto; padding: 2px;"},[["sc-for",{"list":"{{ q1Opts }}","as":"o","hint-placeholder-count":"4"},[["button",{"type":"button","onClick":"{{ o.pick }}","style":"{{ o.card }}"},[["span",{"style":"display: flex; flex-direction: column; gap: 3px; text-align: left;"},[["span",{},["{{ o.label }}"]],["span",{"style":"font-size: 12.5px; font-weight: 500; color: #4d6b5c;"},["{{ o.sub }}"]]]]]]]]]]]],["sc-if",{"value":"{{ wzName }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: flex; flex-direction: column; gap: 10px;"},[["label",{"for":"sb-wz-l1","style":"font-size: 14px; font-weight: 700;"},["{{ q2Label }}"]],["input",{"id":"sb-wz-l1","type":"text","autofocus":"","value":"{{ l1 }}","onChange":"{{ setL1 }}","style":"font: inherit; font-size: 17px; padding: 0 16px; min-height: 52px; border: 1.5px solid #d3e3da; border-radius: 12px;"},[]],["label",{"for":"sb-wz-l2","style":"font-size: 14px; font-weight: 700;"},["{{ l2Label }}"]],["input",{"id":"sb-wz-l2","type":"text","value":"{{ l2 }}","onChange":"{{ setL2 }}","style":"font: inherit; font-size: 17px; padding: 0 16px; min-height: 52px; border: 1.5px solid #d3e3da; border-radius: 12px;"},[]]]]]],["sc-if",{"value":"{{ wzLang }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: flex; flex-direction: column; gap: 10px;"},[["sc-for",{"list":"{{ langOpts }}","as":"o","hint-placeholder-count":"3"},[["button",{"type":"button","onClick":"{{ o.pick }}","style":"{{ o.card }}"},[["span",{"style":"display: flex; flex-direction: column; gap: 2px; text-align: left;"},[["span",{},["{{ o.label }}"]],["span",{"style":"font-size: 14px; font-weight: 500; color: #4d6b5c;"},["{{ o.sample }}"]]]]]]]]]]]],["sc-if",{"value":"{{ wzStyle }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 50vh; overflow-y: auto; padding: 2px;"},[["sc-for",{"list":"{{ styleOpts }}","as":"o","hint-placeholder-count":"4"},[["button",{"type":"button","onClick":"{{ o.pick }}","aria-pressed":"{{ o.on }}","style":"{{ o.card }}"},[["span",{"style":"{{ o.mini }}"},[["span",{"style":"{{ o.miniL1 }}"},["{{ o.l1 }}"]],["span",{"style":"{{ o.miniL2 }}"},["{{ o.l2 }}"]]]],["span",{},["{{ o.label }}"]]]]]]]]]],["sc-if",{"value":"{{ wzShape }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;"},[["sc-for",{"list":"{{ shapeOpts }}","as":"o","hint-placeholder-count":"5"},[["button",{"type":"button","onClick":"{{ o.pick }}","style":"{{ o.card }}"},[["span",{"style":"{{ o.icon }}"},[]],["span",{},["{{ o.label }}"]]]]]]]]]],["sc-if",{"value":"{{ wzMat }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;"},[["sc-for",{"list":"{{ matOpts }}","as":"o","hint-placeholder-count":"4"},[["button",{"type":"button","onClick":"{{ o.pick }}","style":"{{ o.card }}"},[["span",{"style":"{{ o.sw }}"},[]],["span",{"style":"display: flex; flex-direction: column; gap: 2px; text-align: left;"},[["span",{},["{{ o.label }}"]],["span",{"style":"font-size: 13px; font-weight: 500; color: #4d6b5c;"},["{{ o.price }}"]]]]]]]]]]]],["sc-if",{"value":"{{ wzSymbol }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px;"},[["sc-for",{"list":"{{ icons }}","as":"i","hint-placeholder-count":"12"},[["button",{"type":"button","onClick":"{{ i.pick }}","aria-label":"{{ i.label }}","style":"{{ i.style }} width: auto;"},[["span",{"style":"font-size: 22px; line-height: 1;"},["{{ i.glyph }}"]],["span",{"style":"font-size: 11px;"},["{{ i.label }}"]]]]]]]]]],["sc-if",{"value":"{{ wzLogo }}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"sb-in","style":"display: flex; gap: 12px; align-items: center; flex-wrap: wrap;"},[["label",{"for":"sb-logo-wz","style":"display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 18px; border: 1.5px dashed #059a4f; border-radius: 12px; background: #f6faf8; color: #04864a; font-size: 15px; font-weight: 700; cursor: pointer;"},[["svg",{"width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"#04864a","stroke-width":"2.2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"M12 16V4M7 9l5-5 5 5M5 20h14"},[]]]],"{{ logoBtn }}"]],["input",{"id":"sb-logo-wz","type":"file","accept":"image/png,image/jpeg,image/svg+xml,image/webp","onChange":"{{ setLogo }}","style":"position: absolute; width: 1px; height: 1px; opacity: 0;"},[]],["sc-if",{"value":"{{ hasLogo }}","hint-placeholder-val":"{{ false }}"},[["img",{"src":"{{ logoUrl }}","alt":"Your logo","style":"height: 52px; max-width: 140px; object-fit: contain; border: 1px solid #e3ece7; border-radius: 10px; padding: 4px; background: #ffffff;"},[]]]]]]]],["sc-if",{"value":"{{ hasWzTip }}","hint-placeholder-val":"{{ true }}"},[["span",{"style":"display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: #33503f;"},[["svg",{"width":"16","height":"16","viewBox":"0 0 24 24","fill":"none","stroke":"#059a4f","stroke-width":"2.4","stroke-linecap":"round","aria-hidden":"true","style":"flex: none;"},[["circle",{"cx":"12","cy":"12","r":"9"},[]],["path",{"d":"M12 11v5M12 8h.01"},[]]]],"{{ wzTip }}"]]]],["div",{"style":"display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px;"},[["sc-if",{"value":"{{ wzCanBack }}","hint-placeholder-val":"{{ false }}"},[["button",{"type":"button","onClick":"{{ wzBack }}","style":"min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #d3e3da; background: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;"},["Back"]]]],["sc-if",{"value":"{{ wzFirst }}","hint-placeholder-val":"{{ true }}"},[["button",{"type":"button","onClick":"{{ toEdit }}","style":"min-height: 48px; padding: 0 4px; border: 0; background: transparent; color: #04864a; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;"},["Skip, I'll design it myself"]]]],["button",{"type":"button","class":"sb-btn","onClick":"{{ wzNext }}","style":"min-height: 50px; padding: 0 24px; border: 0; border-radius: 12px; background: #059a4f; color: #ffffff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;"},["{{ wzNextLabel }}"]]]]]]]]]]]]], {"product": "nameplate"}, (function () {
+
+class Component extends DCLogic {
+  megaMenu() {
+    const open = this.state.mega || null;
+    const NP = 'Collection.html', OF = 'CollectionOffice.html', SF = 'CollectionSafety.html', CV = 'CollectionCanvas.html', AC = 'CollectionAcrylic.html';
+    const L = (label, href) => ({ label, href });
+    const M = [
+      { id: 'np', label: 'House Nameplates', href: NP, cols: [
+          { t: 'By home', links: [L('Main door nameplates', NP), L('Flat & apartment', NP), L('Villa gate signs', NP), L('Door numbers', NP)] },
+          { t: 'By style', links: [L('Hindi nameplates', NP), L('Om, Khanda, Cross', NP), L('Modern & minimal', NP), L('Kids room signs', NP)] },
+          { t: 'By material', links: [L('Acrylic', AC), L('Steel', AC), L('Gold steel', AC), L('Wood', AC)] }],
+        feats: [
+          { title: 'Heritage Black & Gold', sub: 'Best seller · from ₹499', href: 'Product.html', scene: '#e7dccb', img: 'acrylic', under: '#1b1f1d', bg: '#1b1f1d', fg: '#d9bd84', l1: 'शर्मा निवास', l2: 'HOUSE NO. 42', dev: true },
+          { title: 'New: Brass Nameplate', sub: 'Solid brass · from ₹999', href: 'Product.html', scene: '#f4efe3', img: 'brass', bg: '#c8a45c', fg: '#2a1d08', l1: 'ॐ वर्मा भवन', l2: 'H. NO. 108', dev: true }] },
+      { id: 'of', label: 'Office & Shop Signs', href: OF, cols: [
+          { t: 'Offices', links: [L('Cabin name plates', OF), L('Desk name plates', OF), L('Reception signs', OF), L('Floor directories', OF)] },
+          { t: 'Clinics & chambers', links: [L('Doctor boards', OF), L('Lawyer & CA plates', OF), L('Timing boards', OF)] },
+          { t: 'Shops', links: [L('Shop boards with GSTIN', OF), L('UPI payment stands', OF), L('Open & closed signs', OF)] }],
+        feats: [
+          { title: 'Cabin Name Plate', sub: 'Best seller · from ₹549', href: 'ProductOffice.html', scene: '#e9f3ff', img: 'acrylic', under: '#ffffff', bg: '#ffffff', fg: '#0c2a1b', l1: 'Rahul Verma', l2: 'HEAD OF SALES' },
+          { title: 'Steel Name Board', sub: 'Brushed steel · from ₹849', href: 'ProductOffice.html', scene: '#eaf6ff', img: 'steel', bg: '#c9ccd0', fg: '#1b1f1d', l1: 'BALAJI STORE', l2: 'SHOP 14, MAIN MARKET' }] },
+      { id: 'sf', label: 'Safety & Info Signs', href: SF, cols: [
+          { t: 'Fire & exit', links: [L('Fire exit', SF), L('Fire extinguisher', SF), L('Assembly point', SF), L('Glow-in-the-dark', SF)] },
+          { t: 'Prohibition & caution', links: [L('No smoking', SF), L('CCTV in operation', SF), L('Wet floor', SF), L('No parking', SF)] },
+          { t: 'Everyday signs', links: [L('Exit & Entry', SF), L('Push & Pull', SF), L('Toilets', SF), L('Lift & Stairs', SF), L('Drinking water', SF)] }],
+        feats: [
+          { title: 'Glow-in-dark Fire Exit', sub: 'Visible in a power cut · from ₹449', href: 'ProductSafety.html', scene: '#eaf5ee', bg: '#0a7a3e', fg: '#ffffff', l1: 'FIRE EXIT', l2: 'KEEP THIS DOOR CLEAR' },
+          { title: 'Pack of 25, save 20%', sub: 'Any mix of safety signs', href: 'ProductSafety.html', scene: '#fff7e0', bg: '#ffc928', fg: '#10231a', l1: 'CCTV', l2: 'THIS AREA IS UNDER CCTV' }] },
+      { id: 'cv', label: 'Canvas Prints', href: CV, cols: [
+          { t: 'Shapes', links: [L('Rectangle', CV), L('Square', CV), L('Panoramic', CV), L('Round', CV), L('Hexagon', CV)] },
+          { t: 'Styles', links: [L('Photo & collage', CV), L('Split panels', CV), L('Gallery wall sets', CV), L('Quote & word art', CV), L('Pop art', CV)] },
+          { t: 'Gifts', links: [L('Housewarming', CV), L('Anniversary', CV), L('New office', CV)] }],
+        feats: [
+          { title: 'Photo Canvas', sub: '5 shapes, 8 to 54 in · from ₹649', href: 'ProductCanvas.html', scene: '#efe8df', photo: true, fg: '#ffffff', l1: 'The Mehtas', l2: 'HOME SINCE 2014' },
+          { title: 'Housewarming Canvas', sub: 'Black frame · from ₹1,049', href: 'ProductCanvas.html', scene: '#f4efe3', bg: '#f6ead7', fg: '#5a3b22', l1: 'Welcome Home', l2: 'THE KAPOORS', serif: true }] },
+      { id: 'mt', label: 'Shop by Material', href: AC, cols: [
+          { t: 'Materials', links: [L('Acrylic', AC), L('Steel', AC), L('Gold steel', AC), L('Wood', AC), L('Canvas', CV), L('Sunboard', SF)] },
+          { t: 'Help me choose', links: [L('Materials guide', 'index.html'), L('Indoor or outdoor?', 'index.html'), L('Compare prices', 'index.html')] }],
+        feats: [
+          { title: 'Acrylic', sub: 'Clear, black or white · from ₹399', href: AC, scene: '#eef2f4', img: 'acrylic', bg: '#d9ece6', fg: '#0c2a1b', l1: 'ACRYLIC', l2: 'CLEAR GLASS-LOOK' },
+          { title: 'Gold steel', sub: 'Keeps its shine · from ₹899', href: AC, scene: '#f4efe3', img: 'gold', bg: '#c8a45c', fg: '#2a1d08', l1: 'GOLD STEEL', l2: 'BRUSHED FINISH' }] },
+      { id: 'cb', label: 'Custom & Bulk', href: 'index.html#bulk', bulk: true }
+    ];
+    const featImg = f => f.img ? this.plateImg(f.img, f.under, 'rect', false) : '';
+    const feat = f => ({ title: f.title, sub: f.sub, href: f.href, photo: !!f.photo, l1: f.l1, l2: f.l2,
+      art: 'position: relative; height: 150px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: ' + f.scene + ';',
+      plate: 'position: relative; overflow: hidden; width: 78%; height: ' + (f.arch ? '96px' : '82px') + '; background: ' + (f.photo ? '#cfe4f2' : f.bg) + '; border-radius: ' + (f.arch ? '60px 60px 8px 8px' : '8px') + '; display: flex; flex-direction: column; align-items: center; justify-content: ' + (f.photo ? 'flex-end' : 'center') + '; gap: 3px; padding-bottom: ' + (f.photo ? '10px' : '0') + '; box-sizing: border-box; box-shadow: 0 12px 22px rgba(12,42,27,.22)' + (f.photo ? ', 0 0 0 3px #ffffff' : '') + ';' + featImg(f),
+      l1s: 'position: relative; color: ' + f.fg + '; line-height: 1.1; ' + (f.dev ? "font-family: 'Tiro Devanagari Hindi', serif; font-size: 22px;" : f.serif || f.photo ? "font-family: 'Playfair Display', serif; font-weight: 700; font-size: 19px;" : 'font-family: Archivo, sans-serif; font-weight: 800; font-size: 17px;') + (f.photo ? ' text-shadow: 0 1px 6px rgba(0,0,0,.5);' : ''),
+      l2s: 'position: relative; color: ' + f.fg + '; opacity: .88; font-family: Archivo, sans-serif; font-weight: 600; font-size: 8.5px; letter-spacing: .18em;' + (f.photo ? ' text-shadow: 0 1px 4px rgba(0,0,0,.5);' : '') });
+    const cur = M.find(m => m.id === open && !m.bulk);
+    return {
+      megaItems: M.map(m => ({ label: m.label, href: m.href, isLink: !!m.bulk, hasPanel: !m.bulk, isOpen: m.id === open,
+        linkStyle: 'color: #0a6fc2;',
+        open: () => { if (this.state.mega !== m.id) this.setState({ mega: m.id }); },
+        toggle: () => this.setState({ mega: this.state.mega === m.id ? null : m.id }),
+        mcols: (m.cols || []).map(c => ({ t: c.t, links: c.links })), mfeat: m.feats ? [feat(m.feats[0])] : [] })),
+      megaOpen: !!cur,
+      megaTitle: cur ? cur.label : '', megaHref: cur ? cur.href : '',
+      megaCols: cur ? cur.cols : [], megaFeats: cur ? cur.feats.map(feat) : [],
+      closeMega: () => { if (this.state.mega) this.setState({ mega: null }); }
+    };
+  }
+  constructor(props) {
+    super(props);
+    const P = this.catalog()[props.product || 'nameplate'] || this.catalog().nameplate;
+    this.state = { step: 'start', wz: 0, lang: 'en', shape: 0, q1: 0, styleId: P.styles[0].id, design: P.designs[0].id, l1: P.l1, l2: P.q1[0].l2, hindi: false, icon: 'none', iconPos: 'top', textCol: '', logoUrl: '', logoName: '', logoSize: 100, logoPos: 'top', logoAlign: 'center', logoCrop: { t: 0, r: 0, b: 0, l: 0 }, logoBg: false, logoTol: 45, cropOpen: false, mat: 0, size: P.shapes ? P.shapes[0].def : (P.defSize || 0), mount: 0, qty: 1, brk: 0, wall: false, door: '', toast: '', menu: false };
+  }
+  catalog() {
+    const NP_DES = [
+      { id: 'heritage', name: 'Heritage', style: 'classic', font: 'serif', shape: 'rect', layout: 'center' },
+      { id: 'framed', name: 'Framed classic', style: 'classic', font: 'serif', shape: 'rect', layout: 'center', deco: 'frame' },
+      { id: 'oval', name: 'Royal oval', style: 'classic', font: 'serif', shape: 'oval', layout: 'center' },
+      { id: 'cross', name: 'Classic cross', style: 'spiritual', font: 'serif', shape: 'arch', layout: 'center', icon: 'cross' },
+      { id: 'number', name: 'Big number', style: 'modern', font: 'sans', shape: 'rect', layout: 'number' },
+      { id: 'mline', name: 'Modern line', style: 'modern', font: 'sans', shape: 'rect', layout: 'center', deco: 'line', upper: true },
+      { id: 'left', name: 'Left aligned', style: 'modern', font: 'sans', shape: 'rect', layout: 'left', deco: 'line' },
+      { id: 'leaf', name: 'Garden arch', style: 'traditional', font: 'serif', shape: 'arch', layout: 'center' },
+      { id: 'om', name: 'Om blessings', style: 'spiritual', font: 'serif', shape: 'arch', layout: 'center', icon: 'om' },
+      { id: 'khanda', name: 'Khanda', style: 'spiritual', font: 'serif', shape: 'rect', layout: 'center', icon: 'khanda' },
+      { id: 'crescent', name: 'Crescent oval', style: 'spiritual', font: 'serif', shape: 'oval', layout: 'center', icon: 'crescent' },
+      { id: 'devan', name: 'Devanagari arch', style: 'bilingual', font: 'dev', shape: 'arch', layout: 'center', hindi: true },
+      { id: 'biline', name: 'Hindi with line', style: 'bilingual', font: 'dev', shape: 'rect', layout: 'center', hindi: true, deco: 'line' },
+      { id: 'minimal', name: 'Minimal', style: 'minimal', font: 'sans', shape: 'rect', layout: 'center' },
+      { id: 'pill', name: 'Soft pill', style: 'minimal', font: 'sans', shape: 'pill', layout: 'center' },
+      { id: 'stars', name: 'Stars both sides', style: 'minimal', font: 'sans', shape: 'rect', layout: 'center', icon: 'star', iconPos: 'both' }
+    ];
+    const STYLES_NP = [{ id: 'classic', label: 'Classic' }, { id: 'modern', label: 'Modern' }, { id: 'traditional', label: 'Traditional' }, { id: 'spiritual', label: 'With a symbol' }, { id: 'bilingual', label: 'English + Hindi' }, { id: 'minimal', label: 'Minimal' }];
+    const STYLES_OF = [{ id: 'modern', label: 'Corporate' }, { id: 'classic', label: 'Classic' }, { id: 'bold', label: 'Bold' }, { id: 'minimal', label: 'Minimal' }, { id: 'traditional', label: 'Bilingual' }];
+    return {
+      nameplate: {
+        title: 'Personalised House Nameplate', caption: 'Acrylic, steel or wood · 3 mm to 5 mm · indoor and outdoor', crumb: 'House Nameplates', crumbHref: 'Collection.html',
+        l1: 'Sharma Niwas', q1Label: 'Where will it go?', q2Label: 'Family or house name', wallWord: 'On your door', upload: 'Upload logo or photo',
+        q1: [{ label: 'Main door', l2: 'HOUSE NO. 42', size: 2 }, { label: 'Flat door', l2: 'FLAT B-204', size: 0 }, { label: 'Villa gate or pillar', l2: 'VILLA 7 · GREEN PARK', size: 4 }, { label: 'Gate or grille', l2: 'HOUSE NO. 42', size: 3 }, { label: 'Boundary wall', l2: 'PLOT 21 · SECTOR 4', size: 5 }, { label: 'Society or building entrance', l2: 'BLOCK C · FLATS 1–24', size: 5 }, { label: 'Farmhouse', l2: 'FARM · KM 12', size: 4 }, { label: 'Home office or clinic', l2: 'FIRST FLOOR', size: 1 }],
+        styles: STYLES_NP, designs: NP_DES, hindi: true, icons: true, screws: true, tint: false, photo: false, breaks: false,
+        mats: [
+          { label: 'Black acrylic', bg: '#1b1f1d', fg: '#e7c77e', screw: '#b9a27a', img: 'acrylic', under: '#1b1f1d', prices: [499, 599, 799, 949, 1099, 1449] },
+          { label: 'White acrylic', bg: '#ffffff', fg: '#0c2a1b', screw: '#c9ccd0', img: 'acrylic', under: '#ffffff', prices: [499, 599, 799, 949, 1099, 1449] },
+          { label: 'Clear glass-look', bg: '#d9ece6', fg: '#0c2a1b', screw: '#c9ccd0', img: 'acrylic', prices: [599, 699, 899, 1049, 1249, 1599] },
+          { label: 'Steel', bg: '#c9ccd0', fg: '#1b1f1d', screw: '#8d9297', img: 'steel', prices: [749, 899, 1149, 1349, 1549, 1999] },
+          { label: 'Gold steel', bg: '#c8a45c', fg: '#2a1d08', screw: '#8a6d33', img: 'gold', prices: [899, 1099, 1349, 1579, 1799, 2299] },
+          { label: 'Brass', bg: '#c8a45c', fg: '#2a1d08', screw: '#8a6d33', img: 'brass', prices: [999, 1199, 1449, 1699, 1949, 2499] },
+          { label: 'Brass on wood', bg: '#8a5a35', fg: '#2a1d08', screw: '#8a6d33', img: 'brass-wood', inset: true, prices: [1199, 1449, 1749, 1999, 2299, 2899] },
+          { label: 'Walnut wood', bg: '#8a5a35', fg: '#fff4e2', screw: '#d8c3a0', img: 'walnut', prices: [799, 949, 1199, 1399, 1599, 1999] },
+          { label: 'Mahogany wood', bg: '#6a2a17', fg: '#f6e2c4', screw: '#d8c3a0', img: 'mahogany', prices: [799, 949, 1199, 1399, 1599, 1999] },
+          { label: 'Stone finish', bg: '#e4d6bf', fg: '#3a2a18', screw: '#8a7a62', img: 'stone', prices: [899, 1049, 1299, 1499, 1699, 2199] }
+        ],
+        sizes: [{ label: 'Small', dim: '12 x 6 in', cm: '30 x 15 cm', wcm: 30, w: 280, h: 140, use: 'Flat doors' }, { label: 'Compact', dim: '15 x 6 in', cm: '38 x 15 cm', wcm: 38, w: 330, h: 132, use: 'Flat and small doors' }, { label: 'Medium', dim: '18 x 8 in', cm: '45 x 20 cm', wcm: 45, w: 400, h: 178, use: 'Most house entrances' }, { label: 'Large', dim: '21 x 9 in', cm: '53 x 23 cm', wcm: 53, w: 450, h: 193, use: 'Bungalow doors' }, { label: 'XL', dim: '24 x 10 in', cm: '60 x 25 cm', wcm: 60, w: 500, h: 208, use: 'Villa gates' }, { label: 'XXL', dim: '30 x 12 in', cm: '76 x 30 cm', wcm: 76, w: 560, h: 224, use: 'Boundary walls and pillars' }], defSize: 2,
+        mounts: [{ label: 'Screws (free)', add: 0 }, { label: 'Stand-offs +₹149', add: 149 }, { label: 'Double tape (free)', add: 0 }, { label: 'LED back-light +₹999', add: 999 }],
+        inBox: 'Your nameplate cut to size, with screws, stand-offs or double-sided tape to fix it.',
+        matNote: 'Acrylic, steel and wood suit outdoor walls. Gold steel keeps its shine; wood is sealed against rain. [Confirm finish details per material]'
+      },
+      office: {
+        title: 'Office & Cabin Name Board', caption: 'Acrylic or steel · for cabins, clinics and shops', crumb: 'Office & Shop Signs', crumbHref: 'CollectionOffice.html',
+        l1: 'Dr. Anjali Rao', q1Label: 'What is it for?', q2Label: 'Name or business name', wallWord: 'On the wall', upload: 'Upload your logo',
+        q1: [{ label: 'Cabin door', l2: 'PAEDIATRICIAN · ROOM 4' }, { label: 'Clinic', l2: 'MBBS, MD · MON–SAT 10–7' }, { label: 'Hospital ward', l1: 'Ward 4', l2: 'GENERAL MEDICINE' }, { label: 'Shop front', l2: 'GSTIN: [GST NUMBER]' }, { label: 'Restaurant or café', l1: 'Chai Corner', l2: 'OPEN 8 AM – 11 PM' }, { label: 'Reception', l2: 'WELCOME' }, { label: 'Conference room', l1: 'Conference Room', l2: 'FLOOR 3' }, { label: 'Desk', l2: 'SALES MANAGER' }, { label: 'Classroom', l1: 'Class 5B', l2: 'MRS. SHARMA' }, { label: 'Co-working cabin', l1: 'Studio 12', l2: 'BRIGHT IDEAS LLP' }],
+        styles: STYLES_OF, designs: [
+          { id: 'corp', name: 'Corporate', style: 'modern', font: 'sans', shape: 'rect', layout: 'left' },
+          { id: 'exec', name: 'Executive', style: 'modern', font: 'sans', shape: 'rect', layout: 'left', deco: 'line', upper: true },
+          { id: 'title', name: 'Name and title', style: 'modern', font: 'sans', shape: 'rect', layout: 'center', deco: 'line' },
+          { id: 'room', name: 'Room number', style: 'modern', font: 'sans', shape: 'rect', layout: 'number' },
+          { id: 'clinic', name: 'Clinic', style: 'classic', font: 'serif', shape: 'rect', layout: 'left' },
+          { id: 'doctor', name: 'Doctor', style: 'classic', font: 'serif', shape: 'rect', layout: 'center', deco: 'line' },
+          { id: 'cframe', name: 'Framed classic', style: 'classic', font: 'serif', shape: 'rect', layout: 'center', deco: 'frame' },
+          { id: 'oval', name: 'Desk oval', style: 'classic', font: 'serif', shape: 'oval', layout: 'center' },
+          { id: 'bold', name: 'Bold shop', style: 'bold', font: 'sans', shape: 'rect', layout: 'center', upper: true },
+          { id: 'banner', name: 'Shop banner', style: 'bold', font: 'sans', shape: 'rect', layout: 'center', upper: true, deco: 'frame' },
+          { id: 'arrow', name: 'This way', style: 'bold', font: 'sans', shape: 'rect', layout: 'left', icon: 'arrow', iconPos: 'side' },
+          { id: 'line', name: 'Fine line', style: 'minimal', font: 'sans', shape: 'rect', layout: 'center', deco: 'line' },
+          { id: 'round', name: 'Rounded', style: 'minimal', font: 'sans', shape: 'pill', layout: 'center' },
+          { id: 'hin', name: 'Bilingual', style: 'traditional', font: 'dev', shape: 'rect', layout: 'center', hindi: true }
+        ], hindi: true, icons: true, screws: true, tint: false, photo: false, breaks: false,
+        mats: [
+          { label: 'White acrylic', bg: '#ffffff', fg: '#0c2a1b', screw: '#c9ccd0', img: 'acrylic', under: '#ffffff', prices: [549, 699, 849, 1099, 1399, 2099] },
+          { label: 'Black acrylic', bg: '#1b1f1d', fg: '#e9edf1', screw: '#8d9297', img: 'acrylic', under: '#1b1f1d', prices: [549, 699, 849, 1099, 1399, 2099] },
+          { label: 'Clear glass-look', bg: '#d9ece6', fg: '#0c2a1b', screw: '#c9ccd0', img: 'acrylic', prices: [649, 799, 949, 1199, 1549, 2299] },
+          { label: 'Steel', bg: '#c9ccd0', fg: '#1b1f1d', screw: '#8d9297', img: 'steel', prices: [849, 1049, 1299, 1699, 2199, 3299] },
+          { label: 'Gold steel', bg: '#c8a45c', fg: '#2a1d08', screw: '#8a6d33', img: 'gold', prices: [999, 1199, 1499, 1899, 2499, 3699] },
+          { label: 'Brass', bg: '#c8a45c', fg: '#2a1d08', screw: '#8a6d33', img: 'brass', prices: [1099, 1299, 1599, 1999, 2599, 3899] },
+          { label: 'Brass on wood', bg: '#8a5a35', fg: '#2a1d08', screw: '#8a6d33', img: 'brass-wood', inset: true, prices: [1299, 1499, 1799, 2199, 2799, 4199] }
+        ],
+        sizes: [{ label: 'Door tag', dim: '8 x 3 in', cm: '20 x 8 cm', wcm: 20, w: 260, h: 98, use: 'Cupboards and small doors' }, { label: 'Small', dim: '10 x 4 in', cm: '25 x 10 cm', wcm: 25, w: 300, h: 120, use: 'Cabin doors' }, { label: 'Standard', dim: '12 x 4 in', cm: '30 x 10 cm', wcm: 30, w: 330, h: 110, use: 'Cabins and desks' }, { label: 'Medium', dim: '18 x 6 in', cm: '45 x 15 cm', wcm: 45, w: 430, h: 143, use: 'Clinics and offices' }, { label: 'Large', dim: '24 x 8 in', cm: '60 x 20 cm', wcm: 60, w: 500, h: 167, use: 'Receptions' }, { label: 'Shop front', dim: '36 x 12 in', cm: '91 x 30 cm', wcm: 91, w: 560, h: 187, use: 'Shop fronts' }], defSize: 2,
+        mounts: [{ label: 'Screws (free)', add: 0 }, { label: 'Stand-offs +₹149', add: 149 }, { label: 'Double tape (free)', add: 0 }],
+        inBox: 'Your board cut to size, with screws, stand-offs or double-sided tape to fix it.',
+        matNote: 'Acrylic suits indoor and covered outdoor walls; steel suits outdoor walls. [Confirm finish details per material]'
+      },
+      safety: {
+        title: 'Safety & Info Sign', caption: 'Exit, Push / Pull, Toilets, Fire exit and more · sunboard, acrylic or glow-in-the-dark · save on 5, 10 or 25', crumb: 'Safety & Info Signs', crumbHref: 'CollectionSafety.html',
+        l1: 'EXIT', q1Label: 'Which sign?', q2Label: 'Main words', wallWord: 'On the wall', upload: 'Upload your logo',
+        q1: [{ label: 'Exit', l2: 'THIS WAY OUT', l1: 'EXIT' }, { label: 'Fire exit', l2: 'KEEP THIS DOOR CLEAR', l1: 'FIRE EXIT' }, { label: 'Push / Pull', l2: 'DOOR SIGN', l1: 'PUSH' }, { label: 'Toilets', l2: 'LADIES · GENTS', l1: 'TOILETS' }, { label: 'Washroom', l2: 'LADIES · GENTS', l1: 'WASHROOM' }, { label: 'No smoking', l2: 'THIS IS A SMOKE-FREE AREA', l1: 'NO SMOKING' }, { label: 'CCTV', l2: 'THIS AREA IS UNDER CCTV', l1: 'CCTV IN OPERATION' }, { label: 'Staircase', l2: 'PLEASE USE THE HANDRAIL', l1: 'STAIRCASE' }, { label: 'Wet floor', l2: 'WET FLOOR', l1: 'CAUTION' }, { label: 'First aid', l2: 'BOX INSIDE', l1: 'FIRST AID' }, { label: 'Fire extinguisher', l2: 'DO NOT BLOCK', l1: 'FIRE EXTINGUISHER' }, { label: 'Staff only', l2: 'NO ENTRY', l1: 'AUTHORISED ONLY' }, { label: 'No parking', l2: 'VEHICLES WILL BE TOWED', l1: 'NO PARKING' }, { label: 'Lift', l2: 'DO NOT USE IN A FIRE', l1: 'LIFT' }],
+        styles: [{ id: 'std', label: 'Standard colours' }, { id: 'brand', label: 'My brand colours' }, { id: 'bi', label: 'High contrast' }, { id: 'min', label: 'Minimal' }],
+        designs: [
+          { id: 'green', name: 'Exit green', style: 'std', font: 'sans', shape: 'rect', layout: 'center', upper: true, tint: { bg: '#0a7a3e', fg: '#ffffff' } },
+          { id: 'garrow', name: 'Exit with arrow', style: 'std', font: 'sans', shape: 'rect', layout: 'left', upper: true, icon: 'arrow', iconPos: 'side', tint: { bg: '#0a7a3e', fg: '#ffffff' } },
+          { id: 'red', name: 'Prohibition red', style: 'std', font: 'sans', shape: 'rect', layout: 'center', upper: true, tint: { bg: '#c62828', fg: '#ffffff' } },
+          { id: 'redf', name: 'Fire red framed', style: 'std', font: 'sans', shape: 'rect', layout: 'center', upper: true, deco: 'frame', tint: { bg: '#c62828', fg: '#ffffff' } },
+          { id: 'yellow', name: 'Caution yellow', style: 'std', font: 'sans', shape: 'rect', layout: 'center', upper: true, tint: { bg: '#ffc928', fg: '#10231a' } },
+          { id: 'yellowf', name: 'Caution framed', style: 'std', font: 'sans', shape: 'rect', layout: 'center', upper: true, deco: 'frame', tint: { bg: '#ffc928', fg: '#10231a' } },
+          { id: 'blue', name: 'Mandatory blue', style: 'brand', font: 'sans', shape: 'rect', layout: 'center', upper: true, tint: { bg: '#0a6fc2', fg: '#ffffff' } },
+          { id: 'blueline', name: 'Info blue line', style: 'brand', font: 'sans', shape: 'rect', layout: 'center', deco: 'line', tint: { bg: '#0a6fc2', fg: '#ffffff' } },
+          { id: 'black', name: 'Black + yellow', style: 'bi', font: 'sans', shape: 'rect', layout: 'center', upper: true, tint: { bg: '#1b1f1d', fg: '#ffc928' } },
+          { id: 'blackline', name: 'Black + white line', style: 'bi', font: 'sans', shape: 'rect', layout: 'center', deco: 'line', tint: { bg: '#1b1f1d', fg: '#ffffff' } },
+          { id: 'white', name: 'White minimal', style: 'min', font: 'sans', shape: 'rect', layout: 'center', tint: { bg: '#ffffff', fg: '#10231a' } },
+          { id: 'whitef', name: 'White framed', style: 'min', font: 'sans', shape: 'rect', layout: 'center', deco: 'frame', tint: { bg: '#ffffff', fg: '#10231a' } }
+        ], hindi: false, icons: false, screws: false, tint: true, photo: false, breaks: true,
+        mats: [
+          { label: 'Sunboard', screw: '#c9ccd0', prices: [299, 399, 549, 749, 1099] },
+          { label: 'Acrylic', screw: '#c9ccd0', prices: [399, 549, 699, 949, 1399] },
+          { label: 'Glow-in-dark', screw: '#c9ccd0', prices: [449, 649, 849, 1149, 1699] }
+        ],
+        sizes: [{ label: 'A6', dim: '5.8 x 4.1 in', cm: '15 x 10 cm', wcm: 15, w: 220, h: 154, use: 'Switch boards and lifts' }, { label: 'A5', dim: '8.3 x 5.8 in', cm: '21 x 15 cm', wcm: 21, w: 300, h: 210, use: 'Doors' }, { label: 'A4', dim: '11.7 x 8.3 in', cm: '30 x 21 cm', wcm: 30, w: 400, h: 283, use: 'Corridors and rooms' }, { label: 'A3', dim: '16.5 x 11.7 in', cm: '42 x 30 cm', wcm: 42, w: 480, h: 340, use: 'Halls and lobbies' }, { label: 'A2', dim: '23.4 x 16.5 in', cm: '59 x 42 cm', wcm: 59, w: 540, h: 381, use: 'Warehouses and gates' }], defSize: 2,
+        mounts: [{ label: 'Double tape (free)', add: 0 }, { label: 'Screws (free)', add: 0 }],
+        inBox: 'Your signs cut to size, each with double-sided tape or screws.',
+        matNote: 'Sunboard is light and for indoors; acrylic lasts longer; glow-in-the-dark stays visible in a power cut. [Confirm finish details per material]'
+      },
+      canvas: {
+        title: 'Personalised Photo Canvas', caption: 'Your photo on canvas · rectangle, square, panoramic, round or hexagon · 8 to 54 in', crumb: 'Canvas Prints', crumbHref: 'CollectionCanvas.html',
+        l1: 'The Mehtas', q1Label: 'What will it show?', q2Label: 'Words on the canvas (optional)', wallWord: 'On your wall', upload: 'Upload your photo',
+        q1: [{ label: 'Family photo', l2: 'HOME SINCE 2014' }, { label: 'Wedding', l2: '12 · 02 · 2021' }, { label: 'Anniversary', l2: '10 YEARS TOGETHER' }, { label: 'Baby', l2: 'BORN 12 · 05 · 2025' }, { label: 'Pet', l2: 'OUR GOOD BOY' }, { label: 'Travel', l2: 'GOA · 2025' }, { label: 'Graduation', l2: 'CLASS OF 2026' }, { label: 'Quote', l2: 'GRATITUDE IS THE ANSWER' }],
+        styles: [{ id: 'clean', label: 'Clean' }, { id: 'caption', label: 'With caption' }, { id: 'border', label: 'White border' }, { id: 'bold', label: 'Bold title' }],
+        designs: [
+          { id: 'full', name: 'Full photo', style: 'clean', font: 'serif', shape: 'canvas', layout: 'bottom' },
+          { id: 'corner', name: 'Corner name', style: 'clean', font: 'sans', shape: 'canvas', layout: 'bottom' },
+          { id: 'cap', name: 'Caption bar', style: 'caption', font: 'sans', shape: 'canvas', layout: 'bottom' },
+          { id: 'dateline', name: 'Date line', style: 'caption', font: 'sans', shape: 'canvas', layout: 'bottom', deco: 'line' },
+          { id: 'script', name: 'Script', style: 'caption', font: 'serif', shape: 'canvas', layout: 'center' },
+          { id: 'title', name: 'Big title', style: 'bold', font: 'serif', shape: 'canvas', layout: 'center', upper: true },
+          { id: 'poster', name: 'Poster', style: 'bold', font: 'sans', shape: 'canvas', layout: 'center', upper: true, deco: 'line' },
+          { id: 'frame', name: 'Bordered', style: 'border', font: 'serif', shape: 'canvas', layout: 'bottom', deco: 'frame' },
+          { id: 'gallery', name: 'Gallery frame', style: 'border', font: 'sans', shape: 'canvas', layout: 'center', deco: 'frame', upper: true }
+        ], hindi: false, icons: false, screws: false, tint: false, photo: true, breaks: false,
+        shapes: [
+          { id: 'rect', label: 'Rectangle', def: 2, sizes: [[12, 8], [8, 12], [18, 12], [11, 14], [16, 20], [18, 24], [20, 30], [24, 36], [30, 40]] },
+          { id: 'square', label: 'Square', def: 2, sizes: [[8, 8], [10, 10], [12, 12], [16, 16], [20, 20], [24, 24], [30, 30]] },
+          { id: 'pano', label: 'Panoramic', def: 1, sizes: [[20, 8], [30, 10], [36, 12], [48, 16], [54, 18]] },
+          { id: 'round', label: 'Round', def: 1, sizes: [[8, 8], [12, 12], [16, 16], [20, 20], [24, 24]] },
+          { id: 'hex', label: 'Hexagon', def: 1, sizes: [[8, 7], [10, 9], [12, 10], [16, 14]] }
+        ],
+        mats: [
+          { label: 'White edges', bg: '#ffffff', fg: '#ffffff', screw: '#ffffff', add: 0, mult: 1, prices: [] },
+          { label: 'Mirror-wrap edges', bg: '#6d9c74', fg: '#ffffff', screw: '#6d9c74', add: 50, mult: 1, prices: [] },
+          { label: 'Black frame', bg: '#1b1f1d', fg: '#ffffff', screw: '#1b1f1d', add: 150, mult: 1.3, prices: [] }
+        ],
+        sizes: [{ label: 'Square S', dim: '8 x 8 in', cm: '20 x 20 cm', wcm: 20, w: 230, h: 230, use: 'Desks and shelves' }, { label: 'Small', dim: '12 x 8 in', cm: '30 x 20 cm', wcm: 30, w: 330, h: 220, use: 'Desks and shelves' }, { label: 'Medium', dim: '18 x 12 in', cm: '45 x 30 cm', wcm: 45, w: 420, h: 280, use: 'Bedrooms and hallways' }, { label: 'Square L', dim: '16 x 16 in', cm: '41 x 41 cm', wcm: 41, w: 320, h: 320, use: 'Above a bed' }, { label: 'Large', dim: '24 x 16 in', cm: '61 x 41 cm', wcm: 61, w: 480, h: 320, use: 'Living rooms' }, { label: 'XL', dim: '30 x 20 in', cm: '76 x 51 cm', wcm: 76, w: 540, h: 360, use: 'Feature walls' }], defSize: 2,
+        mounts: [{ label: 'Ready to hang (free)', add: 0 }],
+        inBox: 'Your canvas stretched on a wooden frame, ready to hang with a hook.',
+        matNote: 'Printed on canvas for indoor walls. [Confirm canvas and frame details]'
+      }
+    };
+  }
+  translit(t) {
+    const M = { sharma: 'शर्मा', verma: 'वर्मा', gupta: 'गुप्ता', singh: 'सिंह', kapoor: 'कपूर', mehta: 'मेहता', patel: 'पटेल', rao: 'राव', niwas: 'निवास', nivas: 'निवास', sadan: 'सदन', bhawan: 'भवन', bhavan: 'भवन', kutir: 'कुटीर', the: '', family: 'परिवार', dr: 'डॉ.', 'dr.': 'डॉ.', anjali: 'अंजलि' };
+    return t.split(' ').map(w => { const k = w.toLowerCase(); return M[k] !== undefined ? M[k] : w; }).filter(w => w).join(' ');
+  }
+  expandShape(P0, SH) {
+    const round = p => Math.max(649, Math.round(p / 50) * 50 - 1);
+    const sizes = SH.sizes.map(([W, H]) => {
+      const k = Math.min(12, 520 / W, 400 / H);
+      const tag = SH.id === 'round' ? W + ' in round' : SH.id === 'hex' ? W + ' in hexagon' : W + ' x ' + H + ' in';
+      const kind = SH.id === 'rect' ? (W > H ? 'Landscape' : 'Portrait') : SH.label;
+      const area = SH.id === 'round' ? W * H * 0.79 : SH.id === 'hex' ? W * H * 0.87 : W * H;
+      const use = area < 120 ? 'Desks and shelves' : area < 300 ? 'Bedrooms and hallways' : area < 700 ? 'Living rooms' : 'Feature walls';
+      return { label: tag, dim: kind, cm: Math.round(W * 2.54) + ' x ' + Math.round(H * 2.54) + ' cm', wcm: Math.round(W * 2.54), w: Math.round(W * k), h: Math.round(H * k), use, area };
+    });
+    const extra = SH.id === 'round' || SH.id === 'hex' ? 150 : 0;
+    const mats = P0.mats.map(m => Object.assign({}, m, { prices: sizes.map(z => round((549 + 1.6 * z.area) * m.mult + m.add + extra)) }));
+    return Object.assign({}, P0, { sizes, mats });
+  }
+  plateImg(key, under, shape, shadow) {
+    const P = { 'acrylic': 'assets/72ff2e80c9a190c726877511678172b9.webp', 'acrylic-rounded': 'assets/6dce3aa160e3c383063a0ca670b587a7.webp', 'acrylic-square': 'assets/ccbcfe9aade36a43a0eacc3b295d5b3a.webp', 'acrylic-oval': 'assets/ac5df44c6deeab52909d4e9d28f4702e.webp', 'steel': 'assets/851471c6dca62baf40cef2a59943c49e.webp', 'steel-rounded': 'assets/f4c349d09e7b95757ff0d3ca7b33f724.webp', 'gold': 'assets/f6b5945f642688edd16ef165bfe953e2.webp', 'brass': 'assets/36fcfd1bd461a65f7146a5ecbe51d1bf.webp', 'brass-wood': 'assets/d9b209a311fdc43a6ad405928357ede3.webp', 'mahogany': 'assets/d5c979621a7008c2ce108b20f2162f1b.webp', 'walnut': 'assets/bed4991cc0c76da1de1a815338166a7a.webp', 'stone': 'assets/6021760876dffb855d8b3eb442673f23.webp' };
+    if (!key) return '';
+    let k = key;
+    if (k === 'acrylic' && (shape === 'oval' || shape === 'Oval')) k = 'acrylic-oval';
+    else if (k === 'acrylic' && shape === 'pill') k = 'acrylic-rounded';
+    else if (k === 'steel' && shape === 'pill') k = 'steel-rounded';
+    const own = k === 'acrylic-oval' || k === 'acrylic-rounded' || k === 'steel-rounded';
+    return ' background: ' + (under || 'transparent') + ' url(' + P[k] + ') center / 100% 100% no-repeat;' + (under ? ' background-blend-mode: multiply;' : '') + (own ? ' border-radius: 0;' : '') + ' box-shadow: none;' + (shadow ? ' filter: drop-shadow(0 18px 22px rgba(12,42,27,.28));' : ' filter: drop-shadow(0 6px 10px rgba(12,42,27,.2));');
+  }
+  rs(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  loadLogo(file) {
+    let url = '';
+    try { url = URL.createObjectURL(file); } catch (e) { return; }
+    const name = file.name.length > 18 ? file.name.slice(0, 16) + '…' : file.name;
+    const img = new Image();
+    img.onload = () => {
+      const m = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * m)); c.height = Math.max(1, Math.round(img.height * m));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      this._logoBase = c;
+      const o = { logoName: name, logoCrop: { t: 0, r: 0, b: 0, l: 0 }, logoBg: false, cropOpen: false };
+      this.setState(o); this.renderLogo(o);
+    };
+    img.onerror = () => this.setState({ toast: 'We could not read that file. Try a PNG or JPG.' });
+    img.src = url;
+  }
+  renderLogo(over) {
+    const b = this._logoBase; if (!b) return;
+    const st = Object.assign({}, this.state, over || {}), cr = st.logoCrop;
+    const x = Math.round(b.width * cr.l / 100), y = Math.round(b.height * cr.t / 100);
+    const w = Math.max(1, Math.round(b.width * (1 - (cr.l + cr.r) / 100))), h = Math.max(1, Math.round(b.height * (1 - (cr.t + cr.b) / 100)));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.drawImage(b, x, y, w, h, 0, 0, w, h);
+    if (st.logoBg) {
+      const d = g.getImageData(0, 0, w, h), px = d.data;
+      const at = (i, j) => (j * w + i) * 4;
+      const cs = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+      const bg = [0, 1, 2].map(k => cs.reduce((a, i) => a + px[i + k], 0) / 4);
+      const tol = st.logoTol;
+      for (let i = 0; i < px.length; i += 4) {
+        const dist = Math.sqrt((px[i] - bg[0]) ** 2 + (px[i + 1] - bg[1]) ** 2 + (px[i + 2] - bg[2]) ** 2);
+        if (dist < tol) px[i + 3] = 0;
+        else if (dist < tol * 1.5) px[i + 3] = Math.round(px[i + 3] * (dist - tol) / (tol * 0.5));
+      }
+      g.putImageData(d, 0, 0);
+    }
+    this.setState({ logoUrl: c.toDataURL('image/png') });
+  }
+  autoCrop() {
+    const b = this._logoBase; if (!b) return;
+    const w = b.width, h = b.height, px = b.getContext('2d').getImageData(0, 0, w, h).data;
+    const at = (i, j) => (j * w + i) * 4;
+    const cs = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+    const bg = [0, 1, 2, 3].map(k => cs.reduce((a, i) => a + px[i + k], 0) / 4);
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) {
+      const k = at(i, j);
+      const diff = Math.abs(px[k + 3] - bg[3]) > 40 || (px[k + 3] > 20 && Math.sqrt((px[k] - bg[0]) ** 2 + (px[k + 1] - bg[1]) ** 2 + (px[k + 2] - bg[2]) ** 2) > 40);
+      if (diff) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    }
+    if (x1 < 0) return;
+    const pad = 0.02, cl = v => Math.max(0, Math.min(45, Math.round(v * 100)));
+    const crop = { l: cl(x0 / w - pad), r: cl(1 - x1 / w - pad), t: cl(y0 / h - pad), b: cl(1 - y1 / h - pad) };
+    this.setState({ logoCrop: crop }); this.renderLogo({ logoCrop: crop });
+  }
+  renderVals() {
+    const s = this.state, P0 = this.catalog()[this.props.product || 'nameplate'] || this.catalog().nameplate;
+    const SH = P0.shapes ? P0.shapes[s.shape || 0] : null;
+    const P = SH ? this.expandShape(P0, SH) : P0;
+    if (s.size >= P.sizes.length) s.size = P.sizes.length - 1;
+    const D = P.designs.find(d => d.id === s.design) || P.designs[0];
+    const z = P.sizes[s.size], mat = P.mats[s.mat];
+    const tint = P.tint ? D.tint : null;
+    const bg = tint ? tint.bg : mat.bg, fgBase = tint ? tint.fg : mat.fg, fg = s.textCol || fgBase;
+    const useHindi = P.hindi && (s.hindi || D.hindi);
+    const shownL1 = useHindi ? this.translit(s.l1) : s.l1;
+    const dev = /[ऀ-ॿ਀-੿]/.test(shownL1);
+    const k = z.w / 430;
+    const fam = f => f === 'dev' ? "'Tiro Devanagari Hindi', serif" : f === 'serif' ? "'Playfair Display', serif" : 'Archivo, sans-serif';
+    const radiusOf = (shape, h) => shape === 'oval' ? '999px' : shape === 'arch' ? (h * 0.6) + 'px ' + (h * 0.6) + 'px 10px 10px' : shape === 'pill' ? (h / 2) + 'px' : shape === 'canvas' ? '3px' : '10px';
+    const ph = D.shape === 'arch' ? z.h * 1.2 : z.h;
+    const framed = P.photo && s.mat === 1;
+    const plateStyle = 'position: relative; overflow: hidden; width: ' + z.w + 'px; max-width: 88%; height: ' + ph + 'px; background: ' + bg + '; border-radius: ' + radiusOf(D.shape, z.h) + '; box-shadow: 0 26px 44px rgba(12,42,27,.3), inset 0 0 0 1px rgba(0,0,0,.08)' + (framed ? ', 0 0 0 10px #1b1f1d' : '') + (P.photo && !framed ? ', 0 0 0 4px #ffffff' : '') + '; display: flex; align-items: ' + (D.layout === 'bottom' ? 'flex-end' : 'center') + '; justify-content: ' + (D.layout === 'left' ? 'flex-start' : 'center') + '; gap: ' + (22 * k) + 'px; padding: ' + (D.layout === 'bottom' ? '0 ' + (28 * k) + 'px ' + (24 * k) + 'px' : '0 ' + (34 * k) + 'px') + '; box-sizing: border-box; z-index: 1;';
+    const shapeCss = !SH ? '' : SH.id === 'round' ? ' border-radius: 50%;' : SH.id === 'hex' ? ' border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);' : '';
+    const big = D.layout === 'number' ? 32 : P.photo ? 34 : 38;
+    const len = Math.max(shownL1.length, 8);
+    const fit = Math.min(1, 16 / len * 1.1);
+    const l1Style = 'position: relative; color: ' + fg + '; font-size: ' + Math.round(big * k * Math.max(fit, 0.55)) + 'px; line-height: 1.1; text-align: ' + (D.layout === 'left' ? 'left' : 'center') + '; font-family: ' + (dev ? "'Tiro Devanagari Hindi', serif" : fam(D.font)) + '; font-weight: ' + (D.font === 'sans' ? 800 : 700) + ';' + (P.photo ? ' text-shadow: 0 2px 10px rgba(0,0,0,.45);' : '') + (D.id === 'cap' ? ' background: rgba(12,42,27,.6); padding: 6px 14px; border-radius: 6px;' : '');
+    const l2Style = 'position: relative; color: ' + fg + '; opacity: .9; font-family: Archivo, sans-serif; font-weight: 600; font-size: ' + Math.round(13 * k) + 'px; letter-spacing: ' + (D.style === 'modern' ? '.08em' : '.24em') + '; text-align: ' + (D.layout === 'left' ? 'left' : 'center') + ';' + (P.photo ? ' text-shadow: 0 2px 8px rgba(0,0,0,.5);' : '');
+    const textColStyle = (mat.inset && !P.tint ? 'padding: 0 8%; ' : '') + 'position: relative; display: flex; flex-direction: column; align-items: ' + (D.layout === 'left' ? 'flex-start' : 'center') + '; gap: ' + (6 * k) + 'px; min-width: 0;';
+    const numMatch = (s.l2.match(/\d+/) || ['42'])[0];
+    const numStyle = 'color: ' + fg + '; font-family: Archivo, sans-serif; font-weight: 900; font-size: ' + Math.round(84 * k) + 'px; line-height: 1; padding-right: ' + (20 * k) + 'px; border-right: 2px solid ' + fg + ';';
+    const ICONS = [{ id: 'none', glyph: '–', label: 'None' }, { id: 'om', glyph: 'ॐ', label: 'Om' }, { id: 'khanda', glyph: '☬\uFE0E', label: 'Khanda' }, { id: 'cross', glyph: '✝\uFE0E', label: 'Cross' }, { id: 'crescent', glyph: '☪\uFE0E', label: 'Crescent' }, { id: 'david', glyph: '✡\uFE0E', label: 'Star of David' }, { id: 'dharma', glyph: '☸\uFE0E', label: 'Dharma wheel' }, { id: 'star', glyph: '✦', label: 'Star' }, { id: 'home', glyph: '⌂', label: 'Home' }, { id: 'heart', glyph: '♥\uFE0E', label: 'Heart' }, { id: 'flower', glyph: '✿', label: 'Flower' }, { id: 'leaf', glyph: '❦', label: 'Leaf' }, { id: 'sun', glyph: '☀\uFE0E', label: 'Sun' }, { id: 'diamond', glyph: '◆', label: 'Diamond' }, { id: 'phone', glyph: '☎\uFE0E', label: 'Phone' }, { id: 'arrow', glyph: '➜', label: 'Arrow' }];
+    const ic = ICONS.find(i => i.id === s.icon) || ICONS[0];
+    const NP_ICON_IDS = ICONS.map(x => x.id);
+    const ALIGN = { start: 'flex-start', center: 'center', end: 'flex-end' };
+    const COLS = [{ v: '', label: 'Material default' }, { v: '#c9a24a', label: 'Gold' }, { v: '#d4d7db', label: 'Silver' }, { v: '#1b1f1d', label: 'Black' }, { v: '#ffffff', label: 'White' }, { v: '#7a1f2b', label: 'Maroon' }, { v: '#1d3a6e', label: 'Navy' }, { v: '#05683a', label: 'Green' }, { v: '#b4451f', label: 'Copper' }];
+    const unitBase = mat.prices[s.size] + (P.mounts[s.mount] ? P.mounts[s.mount].add : 0);
+    const BRK = [{ n: 1, off: 0 }, { n: 5, off: 10 }, { n: 10, off: 15 }, { n: 25, off: 20 }];
+    const qty = P.breaks ? BRK[s.brk].n : s.qty;
+    const off = P.breaks ? BRK[s.brk].off : 0;
+    const unit = Math.round(unitBase * (1 - off / 100));
+    const doorN = parseFloat(s.door);
+    let fitText = 'Enter the width of your door, wall or gate pillar and we will tell you if this size fits.', fitStyle = 'font-size: 14px; color: #4d6b5c;';
+    if (doorN > 0) {
+      const gap = (doorN - z.wcm) / 2;
+      if (gap >= 5) { fitText = 'Fits: about ' + Math.round(gap) + ' cm free on each side.'; fitStyle = 'font-size: 14.5px; font-weight: 600; color: #04864a;'; }
+      else if (gap >= 0) { fitText = 'Just fits, with ' + Math.round(gap) + ' cm on each side. A smaller size may look better.'; fitStyle = 'font-size: 14.5px; font-weight: 600; color: #9a6400;'; }
+      else { fitText = 'Too wide by ' + Math.round(-gap * 2) + ' cm. Try a smaller size.'; fitStyle = 'font-size: 14.5px; font-weight: 600; color: #b3261e;'; }
+    }
+    const chip = on => 'min-height: 42px; padding: 0 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: #10231a; ' + (on ? 'border: 2px solid #059a4f; box-shadow: 0 0 0 3px #d4efe1;' : 'border: 1.5px solid #d3e3da;');
+    const tile = on => 'display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; cursor: pointer; font: inherit; background: #fff; color: #10231a; min-height: 52px; ' + (on ? 'border: 2px solid #059a4f; box-shadow: 0 0 0 3px #d4efe1;' : 'border: 1.5px solid #d3e3da;');
+    const btn = on => 'min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #ffffff; color: #0c2a1b; box-shadow: 0 1px 3px rgba(0,0,0,.12);' : 'background: transparent; color: #4d6b5c;');
+    const ordered = P.designs.filter(d => d.style === s.styleId).concat(P.designs.filter(d => d.style !== s.styleId));
+    const minFrom = Math.min.apply(null, P.mats.map(m => m.prices[0]));
+    const fromPrice = this.rs(minFrom);
+    const card = on => 'min-height: 58px; padding: 12px 16px; border-radius: 14px; cursor: pointer; font: inherit; font-size: 16px; font-weight: 700; text-align: left; background: ' + (on ? '#eef9f2' : '#ffffff') + '; color: #0c2a1b; ' + (on ? 'border: 2px solid #059a4f; box-shadow: 0 0 0 3px #d4efe1;' : 'border: 1.5px solid #d3e3da;') + ' transition: border-color .15s ease, background .15s ease;';
+    const prod = this.props.product || 'nameplate';
+
+    const F = (l, b, w, h, css) => ({ s: 'left: ' + l + '; bottom: ' + b + '; width: ' + w + '; height: ' + h + '; ' + css });
+    const R = (r, b, w, h, css) => ({ s: 'right: ' + r + '; bottom: ' + b + '; width: ' + w + '; height: ' + h + '; ' + css });
+    const SCENES = {
+      home: { name: 'Main door of a house', bg: 'linear-gradient(#f1e6d3, #e6d6bc)', L: [
+        F('0', '0', '100%', '16%', 'background: repeating-linear-gradient(90deg, #b59c7c 0 64px, #a68d6d 64px 66px);'),
+        F('0', '16%', '100%', '2%', 'background: #cdb89a;'),
+        R('6%', '16%', '21%', '68%', 'background: #5a3b22; border-radius: 6px 6px 0 0;'),
+        R('7.2%', '16%', '18.6%', '65%', 'background: linear-gradient(#80583a, #6b4a2f); box-shadow: inset 0 0 0 10px rgba(0,0,0,.08), inset 0 -60px 0 -50px rgba(0,0,0,.06);'),
+        R('9.5%', '45%', '1.4%', '6%', 'background: #d8b45c; border-radius: 4px;'),
+        F('9%', '64%', '3%', '8%', 'background: #2a2a2a; border-radius: 3px 3px 10px 10px; box-shadow: 0 18px 40px 14px rgba(255,214,120,.55);'),
+        F('4%', '16%', '9%', '11%', 'background: #8a5a35; border-radius: 4px 4px 10px 10px;'),
+        F('2.5%', '26%', '12%', '24%', 'background: #4f7d5c; border-radius: 50% 50% 45% 45%;')] },
+      flat: { name: 'Apartment door', bg: 'linear-gradient(#f3f4f5, #e7eaed)', L: [
+        F('0', '0', '100%', '15%', 'background: repeating-linear-gradient(90deg, #d3d8dd 0 80px, #c5cbd1 80px 82px);'),
+        R('6%', '15%', '22%', '70%', 'background: #e1e4e7; border-radius: 4px 4px 0 0;'),
+        R('7.5%', '15%', '19%', '67%', 'background: linear-gradient(#9c7a55, #87674a);'),
+        R('16.2%', '66%', '1.6%', '2.4%', 'background: #2a2a2a; border-radius: 50%; box-shadow: 0 0 0 3px #c9a24a;'),
+        R('9%', '42%', '1.2%', '7%', 'background: #c9ccd0; border-radius: 3px;'),
+        R('6.5%', '12%', '21%', '4%', 'background: #5f4b3a; border-radius: 4px;'),
+        F('5%', '15%', '13%', '13%', 'background: #b9bec4; border-radius: 4px; box-shadow: inset 0 -12px 0 #a6acb3;')] },
+      villa: { name: 'Villa gate pillar', bg: 'linear-gradient(#cfe4f2, #eef4f7 60%)', L: [
+        F('0', '0', '100%', '16%', 'background: #7fae6e;'),
+        F('-6%', '16%', '26%', '46%', 'background: #4f7d5c; border-radius: 50% 50% 40% 40%;'),
+        F('50%', '16%', '58%', '84%', 'transform: translateX(-50%); background: linear-gradient(90deg, #d9cbb2, #cdbd9f); box-shadow: inset 0 26px 0 #b9a888;'),
+        R('0', '16%', '18%', '46%', 'background: repeating-linear-gradient(90deg, #2a2a2a 0 5px, transparent 5px 24px); border-top: 6px solid #2a2a2a;'),
+        F('0', '16%', '18%', '46%', 'background: repeating-linear-gradient(90deg, #2a2a2a 0 5px, transparent 5px 24px); border-top: 6px solid #2a2a2a;')] },
+      boundary: { name: 'Boundary wall', bg: 'linear-gradient(#d7e8f3, #eef4f7 55%)', L: [
+        F('0', '0', '100%', '14%', 'background: #a9a294;'),
+        F('0', '14%', '100%', '72%', 'background: #e8e0d2; box-shadow: inset 0 18px 0 #cfc4b2;'),
+        F('-4%', '78%', '24%', '30%', 'background: #4f7d5c; border-radius: 50%;'),
+        R('-3%', '80%', '18%', '24%', 'background: #5f8f63; border-radius: 50%;')] },
+      cabin: { name: 'Cabin door in an office', bg: '#e9ecef', L: [
+        F('0', '0', '100%', '13%', 'background: #5d6670;'),
+        F('0', '13%', '20%', '87%', 'background: repeating-linear-gradient(90deg, #b08b62 0 16px, #9c7853 16px 18px);'),
+        R('5%', '13%', '24%', '74%', 'background: rgba(190,214,226,.55); border: 7px solid #8f99a3; border-bottom: 0; box-sizing: border-box;'),
+        R('8%', '40%', '1.6%', '9%', 'background: #c9ccd0; border-radius: 3px;'),
+        F('22%', '13%', '7%', '22%', 'background: #4f7d5c; border-radius: 50% 50% 8px 8px;')] },
+      clinic: { name: 'Clinic or hospital wall', bg: 'linear-gradient(#edf6f4 0 58%, #d9ebe7 58%)', L: [
+        F('0', '0', '100%', '13%', 'background: repeating-linear-gradient(90deg, #e5eaec 0 70px, #d5dcdf 70px 72px);'),
+        F('0', '41%', '100%', '1.2%', 'background: #b8d4ce;'),
+        R('5%', '13%', '22%', '72%', 'background: linear-gradient(#f9fcfc, #e3eef0); border: 7px solid #b5c4c9; border-bottom: 0; box-sizing: border-box;'),
+        R('14.4%', '70%', '2.6%', '7%', 'background: #2a9d8f; border-radius: 2px;'),
+        R('12.7%', '72.5%', '6%', '2%', 'background: #2a9d8f; border-radius: 2px;'),
+        F('5%', '20%', '22%', '3.5%', 'background: #8aa1ad; border-radius: 6px;'),
+        F('6.5%', '13%', '1.2%', '7%', 'background: #6f8591;'),
+        F('24.5%', '13%', '1.2%', '7%', 'background: #6f8591;')] },
+      shop: { name: 'Shop front', bg: '#f2eee7', L: [
+        F('0', '0', '100%', '12%', 'background: #bdb6ab;'),
+        F('8%', '12%', '84%', '30%', 'background: repeating-linear-gradient(0deg, #bfc4ca 0 9px, #a9afb6 9px 11px); border-top: 8px solid #8d949b;'),
+        F('0', '88%', '100%', '12%', 'background: repeating-linear-gradient(90deg, #0b7a4b 0 46px, #f2eee7 46px 92px); border-radius: 0 0 14px 14px;')] },
+      reception: { name: 'Office reception', bg: '#e7ebf0', L: [
+        F('0', '0', '100%', '10%', 'background: #c9ced5;'),
+        F('0', '28%', '100%', '48%', 'background: repeating-linear-gradient(90deg, #c4a37e 0 22px, #b8966f 22px 24px);'),
+        F('14%', '10%', '72%', '20%', 'background: #f7f7f5; border-top: 8px solid #dcdcd8; border-radius: 6px 6px 0 0;'),
+        R('3%', '10%', '9%', '30%', 'background: #4f7d5c; border-radius: 50% 50% 10px 10px;')] },
+      corridor: { name: 'Office corridor', bg: '#f3f4f2', L: [
+        F('0', '0', '100%', '14%', 'background: #b8bcc0;'),
+        F('0', '14%', '100%', '2.5%', 'background: #9aa0a6;'),
+        F('5%', '16%', '20%', '68%', 'background: #c9ccd0; border: 6px solid #a9aeb3; border-bottom: 0; box-sizing: border-box;'),
+        F('8%', '44%', '14%', '2.4%', 'background: #7d848b; border-radius: 4px;')] },
+      living: { name: 'Living room wall', bg: 'linear-gradient(#efe8df, #e7dccb)', L: [
+        F('0', '0', '100%', '14%', 'background: repeating-linear-gradient(90deg, #c9a77e 0 90px, #bb986f 90px 92px);'),
+        F('50%', '14%', '64%', '17%', 'transform: translateX(-50%); background: #5b6b7a; border-radius: 22px 22px 8px 8px; box-shadow: inset 0 22px 0 #6c7c8b;'),
+        F('6%', '14%', '1.2%', '46%', 'background: #2a2a2a;'),
+        F('3.6%', '58%', '6%', '8%', 'background: #f3e3c3; border-radius: 6px 6px 2px 2px; box-shadow: 0 20px 40px 10px rgba(255,214,120,.45);')] }
+    };
+    const q1lab = ((P0.q1 || [])[s.q1] || {}).label || '';
+    const sceneId = prod === 'canvas' ? 'living' : prod === 'safety' ? 'corridor'
+      : prod === 'office' ? ({ 'Cabin door': 'cabin', 'Clinic': 'clinic', 'Hospital ward': 'clinic', 'Shop front': 'shop', 'Restaurant or café': 'shop', 'Reception': 'reception', 'Conference room': 'cabin', 'Desk': 'cabin', 'Classroom': 'corridor', 'Co-working cabin': 'reception' }[q1lab] || 'cabin')
+      : ({ 'Main door': 'home', 'Flat door': 'flat', 'Villa gate or pillar': 'villa', 'Gate or grille': 'villa', 'Farmhouse': 'villa', 'Home office or clinic': 'clinic', 'Boundary wall': 'boundary', 'Society or building entrance': 'boundary' }[q1lab] || 'home');
+    const isDoc = /^\s*dr\b\.?/i.test(s.l1) || /mbbs|\bmd\b|clinic|hospital|dental|paediatric|pediatric|physio/i.test(s.l2);
+    const SCN = SCENES[prod === 'office' && isDoc && (sceneId === 'cabin' || sceneId === 'reception') ? 'clinic' : sceneId];
+    const steps = [
+      { id: 'where', title: P.q1Label, hint: prod === 'nameplate' ? 'We suggest the right size for the spot.' : 'Pick the closest one; you can change everything later.' },
+      { id: 'name', title: prod === 'nameplate' ? 'Your name and house number' : 'What should it say?', hint: 'Type it the way you want it on the sign.' }
+    ].concat(P.hindi ? [{ id: 'lang', title: 'Which language?', hint: 'Type in English; we show Hindi for you.' }] : [])
+     .concat(SH ? [{ id: 'shape', title: 'Pick a shape', hint: 'Rectangle, square, panoramic, round or hexagon.' }] : [])
+     .concat(prod === 'nameplate' ? [{ id: 'symbol', title: 'Add a symbol?', hint: 'It sits above your name. You can move it to the sides later.' }] : [])
+     .concat(prod === 'office' ? [{ id: 'logo', title: 'Add your logo?', hint: 'Upload it now, or skip and add it in the editor.' }] : [])
+     .concat([{ id: 'style', title: 'Pick a style', hint: 'We show matching templates first.' }, { id: 'mat', title: prod === 'canvas' ? 'Choose a finish' : 'Choose a material', hint: 'Prices are for the smallest size, with free shipping.' }]);
+    const wz = Math.min(s.wz || 0, steps.length - 1);
+
+    const l1n = (s.l1 || '').length;
+    const TIPS = {
+      where: prod === 'nameplate' ? 'Most main doors suit 18 x 8 in; flat doors suit 12 x 6 in.' : prod === 'office' ? 'Shop fronts are read from the road, so go bigger.' : prod === 'safety' ? 'A5 suits doors, A4 corridors, A3 and up halls.' : 'Use your sharpest photo; we warn you if it is too small.',
+      name: 'Under 20 characters fits best' + (l1n ? ' (you have ' + l1n + ').' : '.'),
+      lang: 'We check the Hindi spelling again in your free proof.',
+      shape: 'Round and hexagon suit portraits; panoramic suits groups.',
+      symbol: 'You can change or remove it any time.',
+      logo: 'PNG with a clear background looks best. You can crop it later.',
+      style: 'Every template can still be changed in the editor.',
+      mat: prod === 'safety' ? 'Glow-in-dark stays visible when the lights go out.' : prod === 'canvas' ? 'Mirror-wrap keeps the whole photo on the front.' : 'Facing sun and rain? Acrylic and steel suit open walls best.'
+    };
+    const tot = this.rs(unit * qty);
+    if (tot !== this._lastTot) { this._flip = !this._flip; this._lastTot = tot; }
+    const mo = s.menu;
+    const tplPool = (s.tplF && s.tplF !== 'all') ? P.designs.filter(d => d.style === s.tplF) : P.designs.filter(d => d.style === s.styleId).concat(P.designs.filter(d => d.style !== s.styleId));
+    const tplList = tplPool;
+    const thumb = d => {
+      const tt = P.tint ? d.tint : null, tbg = tt ? tt.bg : mat.bg, tfg = s.textCol || (tt ? tt.fg : mat.fg);
+      const tl1 = (P.hindi && (s.hindi || d.hindi)) ? this.translit(s.l1) : s.l1;
+      const tdev = /[ऀ-ॿ]/.test(tl1);
+      const ratio = z.w / (d.shape === 'arch' ? z.h * 1.2 : z.h);
+      const th = 64, tw = Math.min(150, Math.round(th * ratio));
+      const kk = tw / z.w;
+      const icId = d.icon || s.icon, icPos = d.icon ? (d.iconPos || 'top') : s.iconPos;
+      const ico = ICONS.find(x => x.id === icId) || ICONS[0];
+      const showIc = !!(P.icons && icId && icId !== 'none');
+      const on = d.id === D.id;
+      const roundShape = SH && (SH.id === 'round' || SH.id === 'hex');
+      return { name: d.name, l1: tl1, l2: s.l2, glyph: ico.glyph, on: on ? 'true' : 'false',
+        pick: () => this.setState({ design: d.id, styleId: d.style, icon: d.icon || (P.icons && d.icon === undefined && NP_ICON_IDS.indexOf(s.icon) >= 0 && P.designs.some(x => x.icon === s.icon) ? 'none' : s.icon), iconPos: d.iconPos || (d.icon ? 'top' : s.iconPos) }),
+        card: 'display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; cursor: pointer; font: inherit; background: #fff; min-height: 44px; ' + (on ? 'border: 2px solid #059a4f; box-shadow: 0 0 0 3px #d4efe1;' : 'border: 1.5px solid #e3ece7;'),
+        cell: 'display: grid; place-items: center; height: 84px; border-radius: 8px; background: #f4f7f5; overflow: hidden;',
+        plate: 'position: relative; overflow: hidden; width: ' + tw + 'px; max-width: 92%; aspect-ratio: ' + ratio.toFixed(3) + '; box-sizing: border-box; display: flex; align-items: center; justify-content: ' + (d.layout === 'left' ? 'flex-start' : 'center') + '; gap: 4px; padding: 4px 6px; border-radius: ' + (roundShape ? '50%' : radiusOf(d.shape, th * 0.9)) + ';' + (SH && SH.id === 'hex' ? ' clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);' : '') + ' background: ' + (P.photo ? (typeof ES_ART !== 'undefined' ? '#efefef url(' + ES_ART[s.art || 0].src + ') center / cover' : '#6d9c74') : tbg) + ';' + (P.tint || P.photo ? '' : this.plateImg(mat.img, mat.under, d.shape, false)) + ' box-shadow: 0 3px 8px rgba(0,0,0,.16);' + (d.layout === 'bottom' ? ' align-items: flex-end; padding-bottom: 6px;' : ''),
+        hasFrame: d.deco === 'frame', frame: 'position: absolute; inset: 4px; border: 1.5px solid ' + tfg + '; opacity: .75; border-radius: ' + (roundShape ? '50%' : radiusOf(d.shape, th * 0.8)) + ';',
+        isNum: d.layout === 'number', numText: (s.l2.match(/\d+/) || ['42'])[0], num: 'color: ' + tfg + '; font-family: Archivo, sans-serif; font-weight: 900; font-size: 20px; line-height: 1; padding-right: 4px; border-right: 1.5px solid ' + tfg + '; flex: none;',
+        iconT: showIc && icPos === 'top', iconL: showIc && (icPos === 'side' || icPos === 'both'), iconR: showIc && icPos === 'both',
+        iconS: 'color: ' + tfg + '; font-size: ' + (icPos === 'top' ? 10 : 15) + 'px; line-height: 1; flex: none;',
+        col: 'display: flex; flex-direction: column; align-items: ' + (d.layout === 'left' ? 'flex-start' : 'center') + '; gap: 2px; min-width: 0; max-width: 100%; position: relative;',
+        l1s: 'color: ' + tfg + '; font-family: ' + (tdev ? "'Tiro Devanagari Hindi', serif" : fam(d.font)) + '; font-weight: ' + (d.font === 'sans' ? 800 : 700) + '; font-size: ' + (P.photo ? 11 : 12) + 'px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;' + (d.upper && !tdev ? ' text-transform: uppercase; letter-spacing: .04em;' : '') + (P.photo ? ' text-shadow: 0 1px 3px rgba(0,0,0,.5);' : ''),
+        hasRule: d.deco === 'line', rule: 'display: block; width: 34px; height: 1.5px; background: ' + tfg + '; opacity: .7;',
+        l2s: 'color: ' + tfg + '; opacity: .85; font-family: Archivo, sans-serif; font-size: 6.5px; letter-spacing: .12em; white-space: nowrap; overflow: hidden; max-width: 100%;' + (P.photo ? ' text-shadow: 0 1px 3px rgba(0,0,0,.5);' : '') };
+    };
+    const finishOf = (m, i) => {
+      const box = ' width: 76px; height: 50px; border-radius: 8px; flex: none;';
+      const edge = ' box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.14);';
+      if (P.tint) return 'background: ' + ['#f4f6f5', 'linear-gradient(135deg, #ffffff 0 34%, #e6ebef 48%, #ffffff 62%)', '#d7f5a8'][i % 3] + ';' + box + edge;
+      if (P.photo) {
+        if (m.over) return this.plateImg(m.over, null, 'rect', false) + box + edge;
+        const pic = typeof ES_ART !== 'undefined' ? '#efefef url(' + ES_ART[s.art || 0].src + ') center / cover' : '#6d9c74';
+        if (m.body) {
+          const bgx = /magic/i.test(m.label) ? m.body : /frosted/i.test(m.label) ? 'linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)), ' + pic : pic;
+          return 'background: ' + bgx + ';' + box + ' box-shadow: inset 0 0 0 6px ' + m.body + (m.inner ? ', inset 0 12px 0 0 ' + m.inner : '') + ', inset 0 0 0 7px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.14);';
+        }
+        const fr = (m.frame || /frame/i.test(m.label)) ? ' box-shadow: inset 0 0 0 6px #1b1f1d, 0 3px 8px rgba(0,0,0,.14);' : (m.edge || /white/i.test(m.label)) ? ' box-shadow: inset 0 0 0 5px #ffffff, inset 0 0 0 6px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.14);' : edge;
+        return 'background: ' + pic + ';' + box + fr;
+      }
+      return 'background: ' + (m.bg || '#eeeeee') + ';' + (m.img ? this.plateImg(m.img, m.under, 'rect', false) : '') + box + edge;
+    };
+    const miniOf = d => {
+      const t = P.tint ? d.tint : null, dbg = t ? t.bg : mat.bg, dfg = t ? t.fg : mat.fg;
+      const dl1 = (P.hindi && (s.hindi || d.hindi)) ? this.translit(s.l1) : s.l1;
+      const ddev = /[ऀ-ॿ]/.test(dl1);
+      return { l1: dl1, l2: s.l2,
+        mini: 'height: 84px; border-radius: ' + radiusOf(d.shape, 70) + '; background: ' + (P.photo ? '#6d9c74' : dbg) + ';' + (P.tint || P.photo ? '' : this.plateImg(mat.img, mat.under, d.shape, false)) + ' display: flex; flex-direction: column; align-items: center; justify-content: ' + (d.layout === 'bottom' ? 'flex-end' : 'center') + '; gap: 3px; padding: 6px 8px 10px; box-sizing: border-box; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1);',
+        miniL1: 'color: ' + (P.photo ? '#ffffff' : dfg) + '; font-family: ' + (ddev ? "'Tiro Devanagari Hindi', serif" : fam(d.font)) + '; font-weight: 800; font-size: 14px; line-height: 1.1; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
+        miniL2: 'color: ' + (P.photo ? '#ffffff' : dfg) + '; opacity: .85; font-family: Archivo, sans-serif; font-size: 8.5px; letter-spacing: .14em; white-space: nowrap; overflow: hidden; max-width: 100%;', };
+    };
+    return {
+      ...this.megaMenu(),
+      menuOpen: mo, menuClosed: !mo, menuCls: mo ? 'is-open' : '', toggleMenu: () => this.setState({ menu: !mo }), searchOpen: !!this.state.search, searchBtnCls: this.state.search ? 'sb-search-on' : '', toggleSearch: () => this.setState({ search: !this.state.search }), popCls: this._flip ? 'sb-pop-a' : 'sb-pop-b',
+      title: P.title, caption: P.caption, crumb: P.crumb, crumbHref: P.crumbHref, fromPrice, wallWord: P.wallWord, uploadWord: P.upload,
+      q1Label: P.q1Label, q2Label: P.q2Label,
+      isStart: s.step === 'start', isPick: false, isEdit: true,
+      l1: s.l1, l2: s.l2, shownL1, qty, wall: s.wall, screw: mat.screw, screws: P.screws && !(mat.img && ['acrylic', 'steel', 'gold', 'brass', 'brass-wood'].indexOf(mat.img) >= 0) && !P.tint, photo: P.photo,
+      number: numMatch, numLeft: D.layout === 'number',
+      plateStyle: plateStyle + shapeCss + (P.tint || P.photo ? '' : this.plateImg(mat.img, mat.under, D.shape, true)), l1Style: l1Style + (D.upper && !dev ? ' text-transform: uppercase; letter-spacing: .05em;' : ''), l2Style, textColStyle, numStyle,
+      hasIcon: P.icons && (s.icon !== 'none' || !!s.logoUrl), iconGlyph: ic.glyph, iconStyle: 'color: ' + fg + '; font-size: ' + Math.round(26 * k) + 'px; line-height: 1;',
+      hasLogo: P.icons && !!s.logoUrl, hasGlyph: P.icons && s.icon !== 'none', logoUrl: s.logoUrl, logoName: s.logoName || 'logo',
+      logoTop: P.icons && !!s.logoUrl && s.logoPos === 'top', logoBottom: P.icons && !!s.logoUrl && s.logoPos === 'bottom',
+      logoLeft: P.icons && !!s.logoUrl && s.logoPos === 'left', logoRight: P.icons && !!s.logoUrl && s.logoPos === 'right',
+      iconTop: P.icons && s.icon !== 'none' && s.iconPos === 'top',
+      iconLeft: P.icons && s.icon !== 'none' && (s.iconPos === 'side' || s.iconPos === 'both'),
+      iconRight: P.icons && s.icon !== 'none' && s.iconPos === 'both',
+      artRowStyle: 'position: relative; display: flex; align-items: center; justify-content: center; gap: ' + Math.round(18 * k) + 'px; min-width: 0; max-width: 100%; align-self: stretch;',
+      iconSideStyle: 'color: ' + fg + '; font-size: ' + Math.round(46 * k) + 'px; line-height: 1; flex: none;',
+      logoTopStyle: 'display: block; height: ' + Math.round(36 * k * s.logoSize / 100) + 'px; max-width: 80%; object-fit: contain; align-self: ' + ALIGN[s.logoAlign] + ';',
+      logoSideStyle: 'display: block; height: ' + Math.round(ph * 0.45 * s.logoSize / 100) + 'px; max-height: ' + Math.round(ph * 0.9) + 'px; max-width: 32%; object-fit: contain; flex: none; align-self: ' + ALIGN[s.logoAlign] + ';',
+      logoSize: s.logoSize, logoSizeLabel: s.logoSize + '%', setLogoSize: e => this.setState({ logoSize: +e.target.value }),
+      logoPositions: [['top', 'Above text'], ['bottom', 'Below text'], ['left', 'Left of text'], ['right', 'Right of text']].map(o => ({ label: o[1], on: s.logoPos === o[0] ? 'true' : 'false', pick: () => this.setState({ logoPos: o[0] }), style: chip(s.logoPos === o[0]) })),
+      logoAligns: (s.logoPos === 'left' || s.logoPos === 'right' ? [['start', 'Top'], ['center', 'Middle'], ['end', 'Bottom']] : [['start', 'Left'], ['center', 'Centre'], ['end', 'Right']]).map(o => ({ label: o[1], on: s.logoAlign === o[0] ? 'true' : 'false', pick: () => this.setState({ logoAlign: o[0] }), style: chip(s.logoAlign === o[0]) })),
+      logoBtn: s.logoUrl ? 'Change logo or image' : 'Upload logo or image',
+      setLogo: e => { const f = e.target.files && e.target.files[0]; if (f) this.loadLogo(f); },
+      clearLogo: () => { this._logoBase = null; this.setState({ logoUrl: '', logoName: '', logoBg: false, cropOpen: false }); },
+      logoBg: s.logoBg, cropOpenV: s.cropOpen, bgOn: s.logoBg ? 'true' : 'false', bgStyle: chip(s.logoBg), toggleBg: () => { const o = { logoBg: !s.logoBg }; this.setState(o); this.renderLogo(o); },
+      logoTol: s.logoTol, setTol: e => { const o = { logoTol: +e.target.value }; this.setState(o); this.renderLogo(o); },
+      cropOn: s.cropOpen ? 'true' : 'false', cropStyle: chip(s.cropOpen), toggleCrop: () => this.setState({ cropOpen: !s.cropOpen }),
+      autoCrop: () => this.autoCrop(),
+      resetCrop: () => { const o = { logoCrop: { t: 0, r: 0, b: 0, l: 0 } }; this.setState(o); this.renderLogo(o); },
+      cropSliders: [['t', 'Top'], ['b', 'Bottom'], ['l', 'Left'], ['r', 'Right']].map(o => ({ id: 'sb-crop-' + o[0], label: 'Trim ' + o[1].toLowerCase(), val: s.logoCrop[o[0]], pct: s.logoCrop[o[0]] + '%',
+        set: e => { const c = Object.assign({}, s.logoCrop, { [o[0]]: +e.target.value }); this.setState({ logoCrop: c }); this.renderLogo({ logoCrop: c }); } })),
+      iconPositions: [['top', 'On top'], ['side', 'On the side'], ['both', 'Both sides']].map(o => ({ label: o[1], on: s.iconPos === o[0] ? 'true' : 'false', pick: () => this.setState({ iconPos: o[0] }), style: chip(s.iconPos === o[0]) })),
+      canColour: !P.photo, colName: (COLS.find(c => c.v === s.textCol) || { label: s.textCol ? 'Custom' : 'Material default' }).label, colValue: /^#[0-9a-f]{6}$/i.test(fg) ? fg : '#000000',
+      setCol: e => this.setState({ textCol: e.target.value }),
+      colours: COLS.map(c => ({ label: c.label, on: s.textCol === c.v ? 'true' : 'false', pick: () => this.setState({ textCol: c.v }),
+        style: 'width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0; background: ' + (c.v || fgBase) + '; ' + (c.v === '' ? 'background-image: linear-gradient(135deg, transparent 46%, rgba(0,0,0,.35) 47% 53%, transparent 54%); ' : '') + (s.textCol === c.v ? 'border: 3px solid #ffffff; box-shadow: 0 0 0 2px #059a4f;' : 'border: 1.5px solid #d3e3da;') })),
+      stageStyle: 'position: relative; height: 540px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; ' + (s.wall ? 'background: ' + SCN.bg + ';' : 'background: #f1f5f2; background-image: linear-gradient(#e3ece7 1px, transparent 1px), linear-gradient(90deg, #e3ece7 1px, transparent 1px); background-size: 24px 24px;'),
+      doorStyle: 'position: absolute; right: 6%; bottom: 22%; width: 16%; height: 60%; background: ' + (P.photo ? '#d8cbb6' : '#6b4a2f') + '; border-radius: 4px 4px 0 0;',
+      tplFilters: [{ id: 'all', label: 'All' }].concat(P.styles).map(f => ({ label: f.label, on: (s.tplF || 'all') === f.id ? 'true' : 'false', pick: () => this.setState({ tplF: f.id, tplAll: false }), style: chip((s.tplF || 'all') === f.id) + ' flex: none; min-height: 36px; font-size: 13px; padding: 0 12px;' })),
+      tpls: tplList.slice(0, s.tplAll ? 99 : 9).map(thumb),
+      tplMore: tplList.length > 9, tplMoreLabel: s.tplAll ? 'Show fewer' : 'Show all ' + tplList.length + ' templates', tplToggle: () => this.setState({ tplAll: !s.tplAll }),
+      sceneLayers: SCN.L, sceneName: SCN.name,
+      hasFrame: D.deco === 'frame', frameStyle: 'position: absolute; inset: ' + Math.round(10 * k) + 'px; border: ' + Math.max(2, Math.round(2.5 * k)) + 'px solid ' + fg + '; opacity: .75; border-radius: ' + radiusOf(D.shape, z.h * 0.86) + '; pointer-events: none;' + (shapeCss.indexOf('50%') >= 0 ? ' border-radius: 50%;' : ''),
+      hasRule: D.deco === 'line', ruleStyle: 'display: block; width: ' + Math.round(120 * k) + 'px; max-width: 70%; height: ' + Math.max(2, Math.round(2 * k)) + 'px; background: ' + fg + '; opacity: .7;' + (D.layout === 'left' ? '' : ' align-self: center;'),
+      vDesignStyle: btn(!s.wall), vWallStyle: btn(s.wall),
+      viewDesign: () => this.setState({ wall: false }), viewWall: () => this.setState({ wall: true }),
+      sizeLabel: z.dim + ' (' + z.cm + ')', matName: mat.label, designName: D.name,
+      setL1: e => this.setState({ l1: e.target.value }), setL2: e => this.setState({ l2: e.target.value }),
+      setDoor: e => this.setState({ door: e.target.value }),
+      fitAsk: P.photo ? 'Width of the wall space' : 'Width of your door or wall', fitText, fitStyle, door: s.door,
+      inc: () => this.setState({ qty: s.qty + 1 }), dec: () => this.setState({ qty: Math.max(1, s.qty - 1) }),
+      toPick: () => this.setState({ step: 'pick' }), toStart: () => this.setState({ step: 'start', wz: 0 }), toEdit: () => this.setState({ step: 'edit' }),
+      share: () => this.setState({ toast: 'Link copied. Send it on WhatsApp so your family can vote.' }),
+      save: () => this.setState({ toast: 'Design saved to your account.' }),
+      addToCart: () => this.setState({ toast: 'Added to cart. We will send your free proof on WhatsApp.' }),
+      hasToast: !!s.toast, toast: s.toast,
+      canHindi: P.hindi, canIcon: P.icons,
+      toggleHindi: () => this.setState({ hindi: !s.hindi }),
+      hindiStyle: 'display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 6px 0; cursor: pointer; font: inherit; font-size: 14px; color: #10231a; text-align: left; min-height: 40px;',
+      hindiBox: 'width: 20px; height: 20px; border-radius: 6px; flex: none; ' + (s.hindi ? 'background: #059a4f; border: 1.5px solid #059a4f;' : 'background: #fff; border: 1.5px solid #9bb8a8;'),
+      q1Opts: P.q1.map((o, i) => ({ label: o.label, sub: o.size !== undefined && P.sizes[o.size] ? 'We suggest ' + P.sizes[o.size].dim + ' (' + P.sizes[o.size].label + ')' : 'e.g. ' + (o.l1 ? o.l1 + ' · ' : '') + o.l2, style: chip(i === s.q1), card: card(i === s.q1), pick: () => this.setState({ q1: i, l2: o.l2, l1: o.l1 || s.l1, size: o.size !== undefined ? o.size : s.size }) })),
+      langOpts: [{ id: 'en', label: 'English', sample: s.l1 }, { id: 'hi', label: 'हिन्दी', sample: this.translit(s.l1) }, { id: 'both', label: 'English and हिन्दी', sample: this.translit(s.l1) + ' · ' + s.l1 }].map(o => ({ label: o.label, sample: o.sample, card: card(o.id === s.lang), pick: () => this.setState({ lang: o.id, hindi: o.id !== 'en', l2: o.id === 'both' ? s.l1.toUpperCase() : s.l2 }) })),
+      matOpts: P.mats.map((m, i) => ({ label: m.label, price: 'from ' + this.rs(m.prices[0]), card: card(i === s.mat) + ' display: flex; align-items: center; gap: 12px;', sw: finishOf(m, i), pick: () => this.setState({ mat: i }) })),
+      wzCount: 'Question ' + (wz + 1) + ' of ' + steps.length, wzTitle: steps[wz].title, wzHint: steps[wz].hint, wzTip: TIPS[steps[wz].id] || '', hasWzTip: !!TIPS[steps[wz].id], wzSymbol: steps[wz].id === 'symbol', wzLogo: steps[wz].id === 'logo',
+      wzBar: 'height: 100%; width: ' + Math.round((wz + 1) / steps.length * 100) + '%; background: #059a4f; border-radius: 3px; transition: width .35s ease;',
+      wzWhere: steps[wz].id === 'where', wzName: steps[wz].id === 'name', wzLang: steps[wz].id === 'lang', wzStyle: steps[wz].id === 'style', wzMat: steps[wz].id === 'mat', wzShape: steps[wz].id === 'shape', hasShapes: !!SH, shapeName: SH ? SH.label : '',
+      shapeOpts: (P0.shapes || []).map((o, i) => ({ label: o.label, card: card(i === (s.shape || 0)) + ' display: flex; align-items: center; gap: 12px;', chip: chip(i === (s.shape || 0)), icon: 'flex: none; background: #6d9c74; width: ' + (o.id === 'pano' ? 40 : o.id === 'rect' ? 30 : 24) + 'px; height: ' + (o.id === 'pano' ? 14 : 22) + 'px; border-radius: ' + (o.id === 'round' ? '50%' : '3px') + ';' + (o.id === 'hex' ? ' clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);' : ''), pick: () => this.setState({ shape: i, size: o.def }) })),
+      wzCanBack: wz > 0, wzFirst: wz === 0, wzNextLabel: wz === steps.length - 1 ? 'Show my 6 designs' : 'Next',
+      wzNext: () => wz === steps.length - 1 ? this.setState({ step: 'edit', wz: 0 }) : this.setState({ wz: wz + 1 }),
+      wzBack: () => this.setState({ wz: Math.max(0, wz - 1) }),
+      l2Label: this.props.product === 'safety' ? 'Small line under it' : this.props.product === 'canvas' ? 'Second line (optional)' : (this.props.product === 'office' ? 'Designation, room or GSTIN' : 'House or flat number'),
+      styleOpts: P.styles.map((o, i) => {
+        const d = P.designs.find(x => x.style === o.id) || P.designs[i % P.designs.length];
+        const m = miniOf(d);
+        if (!P.tint && !P.photo) { m.mini += this.plateImg('walnut', null, d.shape, false) + ' background-blend-mode: normal; filter: drop-shadow(0 6px 8px rgba(12,42,27,.28));'; m.miniL1 += ' color: #f6ead7; text-shadow: 0 1px 2px rgba(0,0,0,.45);'; m.miniL2 += ' color: #f6ead7;'; }
+        if (o.id === 'clean') { m.l1 = ''; m.l2 = ''; }
+        if (o.id === 'border') m.mini += ' box-shadow: inset 0 0 0 7px #ffffff, inset 0 0 0 8px rgba(0,0,0,.12);';
+        if (o.id === 'bold') m.miniL1 += ' font-size: 19px; text-transform: uppercase; letter-spacing: .04em;';
+        if (o.id === 'modern' || o.id === 'premium') m.miniL1 += ' text-transform: uppercase; letter-spacing: .08em; font-size: 13px;';
+        if (o.id === 'minimal' || o.id === 'min') { m.miniL1 += ' font-weight: 400;'; m.l2 = ''; }
+        if (o.id === 'logo') m.l2 = '';
+        if (o.id === 'msg') { m.miniL1 += ' font-size: 12px; font-weight: 600;'; }
+        return { label: o.label, on: o.id === s.styleId ? 'true' : 'false', ...m,
+          card: card(o.id === s.styleId) + ' display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 10px 12px;',
+          style: chip(o.id === s.styleId) + ' border-radius: 12px;', pick: () => this.setState({ styleId: o.id }) };
+      }),
+      designs: ordered.map(d => ({ name: d.name, ...miniOf(d),
+          card: 'display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; cursor: pointer; font: inherit; text-align: left; background: #fff; border: 1.5px solid #d3e3da; min-height: 44px;',
+          pick: () => this.setState({ design: d.id, step: 'edit' }) })),
+      icons: ICONS.map(i => ({ label: i.label, glyph: i.glyph, style: 'display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; min-height: 58px; padding: 6px; border-radius: 12px; cursor: pointer; font: inherit; background: #fff; color: #10231a; ' + (i.id === s.icon ? 'border: 2px solid #059a4f;' : 'border: 1.5px solid #d3e3da;'), pick: () => this.setState({ icon: i.id }) })),
+      materials: P.mats.map((m, i) => ({ label: m.label, price: this.rs(m.prices[s.size]),
+        style: chip(i === s.mat) + ' display: flex; align-items: center; gap: 8px;',
+        sw: 'width: 16px; height: 16px; border-radius: 50%; flex: none; background: ' + (P.tint ? (i === 2 ? '#d7f5a8' : i === 1 ? '#e9edf1' : '#f4f6f5') : m.bg) + ';' + (m.img && !P.tint && !P.photo ? this.plateImg(m.img, m.under, 'rect', false).replace('100% 100%', 'cover').replace(/filter:[^;]*;/, '') + ' border-radius: 50%;' : '') + ' box-shadow: inset 0 0 0 1px rgba(0,0,0,.2);',
+        pick: () => this.setState({ mat: i }) })),
+      sizes: P.sizes.map((z2, i) => ({ label: z2.label, dim: z2.dim, price: this.rs(mat.prices[i]), style: tile(i === s.size), pick: () => this.setState({ size: i }) })),
+      mounts: P.mounts.map((m, i) => ({ label: m.label, style: chip(i === s.mount), pick: () => this.setState({ mount: i }) })),
+      hasBreaks: P.breaks, hasStepper: !P.breaks,
+      breaks: BRK.map((b, i) => ({ label: b.n + (b.n === 1 ? ' sign' : ' signs'), off: b.off ? b.off + '% off' : 'Single', style: tile(i === s.brk), pick: () => this.setState({ brk: i }) })),
+      total: this.rs(unit * qty),
+      barMats: P.mats.map((m, i) => ({ v: String(i), sel: i === s.mat, label: m.label + ' · from ' + this.rs(m.prices[0]) })),
+      barShapes: (P0.shapes || []).map((o, i) => ({ v: String(i), sel: i === (s.shape || 0), label: o.label })),
+      barSizes: P.sizes.map((z2, i) => ({ v: String(i), sel: i === s.size, label: (z2.dim && z2.dim !== z2.label ? z2.label + ' (' + z2.dim + ')' : z2.label) + ' · ' + this.rs(mat.prices[i]) })),
+      barQty: P.breaks ? BRK.map((b, i) => ({ v: String(i), sel: i === s.brk, label: b.n + (b.n === 1 ? ' sign' : ' signs') + (b.off ? ' · ' + b.off + '% off' : '') })) : [1, 2, 3, 4, 5, 6, 8, 10].map(n => ({ v: String(n), sel: n === s.qty, label: String(n) })),
+      selMat: e => this.setState({ mat: +e.target.value }), selSize: e => this.setState({ size: +e.target.value }),
+      selShape: e => { const i = +e.target.value; this.setState({ shape: i, size: P0.shapes[i].def }); },
+      selQty: e => P.breaks ? this.setState({ brk: +e.target.value }) : this.setState({ qty: +e.target.value }),
+      priceNote: (qty > 1 ? this.rs(unit) + ' each · ' : '') + 'incl. GST · free shipping',
+      sizeGuide: P.sizes.map(z2 => ({ label: z2.label, dim: z2.dim, cm: z2.cm, use: z2.use, box: 'display: block; width: ' + Math.round(z2.w / 3.2) + 'px; height: ' + Math.round(z2.h / 3.2) + 'px; background: #0c2a1b; border-radius: 4px;' })),
+      inBox: P.inBox, matNote: P.matNote
+    };
+  }
+}
+
+return Component;
+})());
+DC.mount("Product", document.getElementById('app'));
+</script>
+</body>
+</html>
